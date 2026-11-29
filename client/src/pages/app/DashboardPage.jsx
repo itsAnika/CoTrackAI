@@ -1,0 +1,183 @@
+import { Link } from 'react-router-dom'
+import { localToday } from '../../api/client'
+import { AppPage, useAppData } from '../../components/app/AppLayout'
+import { APP_ROUTES } from '../../components/app/appRoutes'
+import { Donut, WeeklyBars } from '../../components/app/charts'
+import {
+  Bar, BtnLink, Card, CardHead, CardSub, CardTitle, Chip, IconTile, Legend, Li, LiEnd, LiSub, LiTitle, List, Notice, PageHead, Stat, Svg,
+} from '../../components/app/ui'
+import { CAT_BG } from '../../components/app/styles'
+import { usePreferences } from '../../context/PreferencesContext'
+import { activityIcon, activityTitle, CATEGORY_TONE } from '../../lib/activity'
+import { dayShort, num } from '../../lib/format'
+import { errorText, useApi } from '../../lib/useApi'
+
+const CATS = ['transport', 'electricity', 'food']
+
+export default function DashboardPage() {
+  const { t, lang } = usePreferences()
+  const app = t.app
+  const d = app.dashboard
+  const { version } = useAppData()
+  const { data, error } = useApi('/dashboard', { query: { today: localToday() } }, version)
+
+  const legend = CATS.map((c) => ({ label: app.categories[c], color: CAT_BG[c] }))
+  const kg = app.units.kg
+
+  let monthDelta = { text: d.noLastMonth, tone: 'muted' }
+  if (data?.lastMonth.hasData && data.lastMonth.totalKg > 0) {
+    const pct = Math.round(((data.thisMonth.totalKg - data.lastMonth.totalKg) / data.lastMonth.totalKg) * 100)
+    monthDelta = pct >= 0
+      ? { text: d.vsLast('▲', num(Math.abs(pct), lang, 0)), tone: 'up' }
+      : { text: d.vsLast('▼', num(Math.abs(pct), lang, 0)), tone: 'down' }
+  }
+
+  return (
+    <AppPage art="app-dashboard" artTitle={d.artTitle} artText={d.artText}>
+      <PageHead
+        title={app.titles.dashboard}
+        lead={d.lead}
+        action={
+          <BtnLink to={APP_ROUTES.transport}>
+            <Svg name="plus" size={18} />
+            {app.common.logActivity}
+          </BtnLink>
+        }
+      />
+      {error && <Notice kind="error">{errorText(error, app)}</Notice>}
+
+      <div className="grid grid-cols-2 gap-[14px] sm:grid-cols-4">
+        <Stat icon="leaf" label={d.thisMonth} value={data ? num(data.thisMonth.totalKg, lang, 0) : '—'} unit={data ? kg : undefined} delta={data ? monthDelta.text : ' '} deltaTone={monthDelta.tone} />
+        <Stat icon="target" label={d.target} value="—" delta={d.noGoal} />
+        <Stat tone="lav" icon="trend" label={d.forecast} value="—" delta={d.noForecast} deltaTone="lav" />
+        <Stat
+          tone="cream"
+          icon="bolt"
+          label={d.top}
+          valueText={data?.topCategory ? app.categories[data.topCategory.category] : '—'}
+          delta={data?.topCategory ? d.ofMonth(num(Math.round(data.topCategory.share * 100), lang, 0)) : d.noTop}
+        />
+      </div>
+
+      {data && !data.hasActivity ? (
+        <Card>
+          <CardHead>
+            <div>
+              <CardTitle>{d.emptyTitle}</CardTitle>
+              <CardSub>{d.emptyText}</CardSub>
+            </div>
+          </CardHead>
+          <div className="grid grid-cols-1 gap-[10px] sm:grid-cols-3">
+            {CATS.map((c) => (
+              <Link key={c} to={APP_ROUTES[c]} className="text-ink no-underline">
+                <Li>
+                  <IconTile tone={CATEGORY_TONE[c]} icon={{ transport: 'bus', electricity: 'bolt', food: 'bowl' }[c]} />
+                  <LiTitle>{app.categories[c]}</LiTitle>
+                  <LiEnd><Svg name="arrow" size={18} className="text-muted" /></LiEnd>
+                </Li>
+              </Link>
+            ))}
+          </div>
+        </Card>
+      ) : (
+        <Card>
+          <CardHead>
+            <div>
+              <CardTitle>{d.weekly}</CardTitle>
+              <CardSub>{d.weeklySub}</CardSub>
+            </div>
+            <Legend items={legend} />
+          </CardHead>
+          <div>{data && <WeeklyBars weeks={data.weekly} ariaLabel={d.weeklyAria} />}</div>
+        </Card>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Card>
+          <CardHead>
+            <CardTitle>{d.breakdown}</CardTitle>
+          </CardHead>
+          <div className="grid grid-cols-[140px_1fr] items-center gap-4">
+            <div>
+              <Donut values={data?.thisMonth.byCategory ?? { transport: 0, electricity: 0, food: 0 }} total={data?.thisMonth.totalKg ?? 0} ariaLabel={d.breakdownAria} centerLabel={app.units.kgCo2e} />
+            </div>
+            <List>
+              {CATS.map((c) => {
+                const v = data?.thisMonth.byCategory[c] ?? 0
+                const total = data?.thisMonth.totalKg || 0
+                return (
+                  <div key={c}>
+                    <div className="flex justify-between text-[13.5px]">
+                      <span>{app.categories[c]}</span>
+                      <strong className="tabular-nums">{num(v, lang, 0)} {kg}</strong>
+                    </div>
+                    <Bar pct={total ? (v / total) * 100 : 0} color={CAT_BG[c]} />
+                  </div>
+                )
+              })}
+            </List>
+          </div>
+        </Card>
+
+        <Card>
+          <CardHead>
+            <CardTitle>{d.targetCmp}</CardTitle>
+            <Chip tone="sage">{d.noTarget}</Chip>
+          </CardHead>
+          <div className="font-display text-[28px] font-extrabold tabular-nums">—</div>
+          <CardSub className="mb-[10px]">{d.usedNoTarget(num(data?.thisMonth.totalKg ?? 0, lang, 0))}</CardSub>
+          <Bar pct={0} height="h-[10px]" className="" />
+          <BtnLink to={APP_ROUTES.goal} variant="soft" size="sm" className="mt-4">
+            {d.setGoal}
+          </BtnLink>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Card>
+          <CardHead>
+            <CardTitle>{d.recent}</CardTitle>
+            <Link to={APP_ROUTES.history} className="text-[13.5px] text-forest underline">
+              {app.common.viewAll}
+            </Link>
+          </CardHead>
+          <List>
+            {data?.recent.length === 0 && <Li><LiSub>{app.common.noEntries}</LiSub></Li>}
+            {data?.recent.map((a) => (
+              <Li key={a.id}>
+                <IconTile tone={CATEGORY_TONE[a.category]} icon={activityIcon(a)} />
+                <div>
+                  <LiTitle>{activityTitle(a, app, lang)}</LiTitle>
+                  <LiSub>{dayShort(a.date, lang)}</LiSub>
+                </div>
+                <LiEnd>
+                  <strong className="tabular-nums">{num(a.emissionKg, lang, 1)} {kg}</strong>
+                </LiEnd>
+              </Li>
+            ))}
+          </List>
+        </Card>
+
+        <Card tone="sky">
+          <CardHead>
+            <CardTitle>{d.insights}</CardTitle>
+            <Chip tone="lav">{d.ai}</Chip>
+          </CardHead>
+          <List>
+            <Li surface>
+              <IconTile tone="lav" icon="trend" />
+              <div>
+                <LiTitle>{d.insightsSoonT}</LiTitle>
+                <LiSub>{d.insightsSoonS}</LiSub>
+              </div>
+            </Li>
+          </List>
+          <BtnLink to={APP_ROUTES.insights} variant="ghostSurface" size="sm" className="mt-[14px]">
+            {d.openInsights}
+            <Svg name="arrow" size={18} />
+          </BtnLink>
+        </Card>
+      </div>
+    </AppPage>
+  )
+}
