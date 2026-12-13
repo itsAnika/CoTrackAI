@@ -1,36 +1,15 @@
 /*
  * AI Insights hub (Anika). UI-only preview for now: it reproduces the design board with sample
  * figures and says clearly that the feature is not active yet. It links to the Forecast,
- * Anomalies and Recommendations pages (Rajani). Moved here unchanged from the old PreviewPages.jsx.
+ * Anomalies and Recommendations pages (Rajani).
  */
 import { Link } from 'react-router-dom'
 import { AppPage } from '../../components/app/AppLayout'
 import { APP_ROUTES } from '../../components/app/appRoutes'
+import { PreviewNotice, Rank, usePreview } from '../../components/app/preview'
 import {
-  Alert, AlertText, Bar, BtnLink, Card, CardHead, CardTitle, Chip, IconTile, Li, LiSub, LiTitle, List, PageHead, Svg,
+  Bar, BtnLink, Card, CardHead, CardTitle, Chip, IconTile, Li, LiSub, LiTitle, List, PageHead, Svg,
 } from '../../components/app/ui'
-import { usePreferences } from '../../context/PreferencesContext'
-import { previewTranslations } from '../../i18n/preview'
-import { localize } from '../../lib/format'
-
-function usePreview() {
-  const { t, lang, theme } = usePreferences()
-  return { app: t.app, pv: previewTranslations[lang], lang, theme, L: (s) => localize(s, lang) }
-}
-
-function PreviewNotice() {
-  const { app } = usePreview()
-  return (
-    <Alert tone="cream" icon="book" title={app.common.previewTitle}>
-      <AlertText>{app.common.previewText}</AlertText>
-    </Alert>
-  )
-}
-
-
-function Rank({ n }) {
-  return <span className="grid h-[34px] flex-[0_0_34px] place-items-center rounded-[11px] bg-cream font-display font-extrabold text-cream-700">{n}</span>
-}
 
 export default function InsightsPage() {
   const { app, pv, L } = usePreview()

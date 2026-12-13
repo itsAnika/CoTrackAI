@@ -46,7 +46,7 @@ export default function DashboardPage() {
       />
       {error && <Notice kind="error">{errorText(error, app)}</Notice>}
 
-      <div className="grid grid-cols-2 gap-[14px] sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
         <Stat icon="leaf" label={d.thisMonth} value={data ? num(data.thisMonth.totalKg, lang, 0) : '—'} unit={data ? kg : undefined} delta={data ? monthDelta.text : ' '} deltaTone={monthDelta.tone} />
         <Stat icon="target" label={d.target} value="—" delta={d.noGoal} />
         <Stat tone="lav" icon="trend" label={d.forecast} value="—" delta={d.noForecast} deltaTone="lav" />
@@ -92,7 +92,7 @@ export default function DashboardPage() {
         </Card>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Card>
           <CardHead>
             <CardTitle>{d.breakdown}</CardTitle>
@@ -133,7 +133,7 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Card>
           <CardHead>
             <CardTitle>{d.recent}</CardTitle>
