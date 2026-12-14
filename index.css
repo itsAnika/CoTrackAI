@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens taken 1:1 from the coTrack AI design reference.
+ * Light values come from the day boards (Main.dc.html, Auth.dc.html),
+ * night values from the night boards (Main-night.dc.html, Auth-night.dc.html).
+ * Breakpoints mirror the reference's max-width media queries:
+ *   ≤640px → base, 641–960px → sm, 961–1180px → md, ≥1181px → lg
+ */
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-sm: 641px;
+  --breakpoint-md: 961px;
+  --breakpoint-lg: 1181px;
+
+  --font-sans: "Inter", "Hind Siliguri", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Hind Siliguri", system-ui, sans-serif;
+  --font-brand: "Plus Jakarta Sans", sans-serif;
+
+  --color-ink: #1f2d27;
+  --color-ink-2: #44564d;
+  --color-muted: #5e6f66;
+  --color-line: #e3e9e4;
+  --color-canvas: #fafbf9;
+  --color-surface: #ffffff;
+  --color-header: rgba(250, 251, 249, 0.94);
+  --color-sage-50: #eef5f0;
+  --color-sage-100: #dcebe2;
+  --color-sage-400: #5b9a78;
+  --color-forest: #3b6b52;
+  --color-forest-deep: #2c5240;
+  --color-on-primary: #ffffff;
+  --color-band: #2c5240;
+  --color-sky-50: #eaf4fb;
+  --color-lav-50: #efe9fa;
+  --color-lav-500: #7e68b8;
+  --color-cream: #faf8f2;
+  --color-mint-text: #d7e7dd;
+  --color-danger: #c8634b;
+  --color-focus: #6fafd8;
+
+  /* App screens (sidebar, chips, icon tiles, charts) */
+  --color-side: #ffffff;
+  --color-coral-50: #fbede8;
+  --color-coral-700: #9b3e28;
+  --color-sky-700: #2f6f99;
+  --color-cream-200: #f1ead6;
+  --color-cream-700: #6c5415;
+  --color-track: #b7c5bd;
+  --color-cat-transport: #5b9a78;
+  --color-cat-electricity: #6fafd8;
+  --color-cat-food: #e2b14f;
+  --color-nav-hover: #fafbf9;
+  --color-seg-on: #5b9a78;
+
+  --shadow-card: var(--sh-card);
+  --shadow-lift: var(--sh-lift);
+
+  --animate-bob: bob 6s ease-in-out infinite;
+  --animate-fade-up: fadeUp 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-art-in: artIn 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-pulse-dot: pulse 2.4s ease-in-out infinite;
+
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes artIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+:root {
+  --sh-card: 0 1px 2px rgba(31, 45, 39, 0.04), 0 8px 24px rgba(31, 45, 39, 0.06);
+  --sh-lift: 0 2px 4px rgba(31, 45, 39, 0.04), 0 18px 48px rgba(31, 45, 39, 0.1);
+}
+
+/* Night mode — values from the design's night boards */
+:root[data-theme="dark"] {
+  --color-ink: #e7eeea;
+  --color-ink-2: #c1cec7;
+  --color-muted: #97a99f;
+  --color-line: #28342f;
+  --color-canvas: #0f1613;
+  --color-surface: #17201c;
+  --color-header: #090c0b;
+  --color-sage-50: #1b2d24;
+  --color-sage-100: #284031;
+  --color-forest: #86c2a0;
+  --color-forest-deep: #a9d4ba;
+  --color-on-primary: #0f1613;
+  --color-band: #1b2d24;
+  --color-sky-50: #152330;
+  --color-lav-50: #201c2d;
+  --color-lav-500: #b6a3ec;
+  --color-cream: #201e17;
+  --color-danger: #ee987f;
+  --color-side: #090c0b;
+  --color-coral-50: #33201b;
+  --color-coral-700: #f2ae9c;
+  --color-sky-700: #9ccbea;
+  --color-cream-200: #352e1e;
+  --color-cream-700: #e2c98a;
+  --color-track: #3a4943;
+  --color-nav-hover: #17201c;
+  --color-seg-on: #86c2a0;
+  --sh-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --sh-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 18px 48px rgba(0, 0, 0, 0.4);
+}
+
+/* Bangla typography adjustments used by the design's -bn boards */
+@custom-variant bn (&:where(:lang(bn), :lang(bn) *));
+
+@layer base {
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-canvas);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html:lang(bn) body {
+    font-size: 15.5px;
+    line-height: 1.75;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* Keyframes and helper classes used by the original inline SVG illustrations. */
+@keyframes drift { 0% { transform: translateX(-30px); } 100% { transform: translateX(30px); } }
+@keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.85); } }
+@keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.9; } 100% { transform: translateY(-120px); opacity: 0; } }
+@keyframes dash { to { stroke-dashoffset: 0; } }
+@keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+.a-drift { animation: drift 14s ease-in-out infinite alternate; }
+.a-drift-slow { animation: drift 22s ease-in-out infinite alternate-reverse; }
+.a-bob { animation: bob 5s ease-in-out infinite; }
+.a-bob-2 { animation: bob 6.5s ease-in-out -2s infinite; }
+.a-sway { animation: sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.a-sway-2 { animation: sway 6.5s ease-in-out -1.5s infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.a-spin { animation: spin 40s linear infinite; transform-box: fill-box; transform-origin: center; }
+.a-pulse { animation: pulse 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.a-rise { animation: rise 7s ease-in infinite; }
+.a-twinkle { animation: twinkle 3s ease-in-out infinite; }
+.a-dash { stroke-dasharray: 600; stroke-dashoffset: 0; animation: dash 2.6s ease-out 0.3s forwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* keep the "drawn" chart lines visible when their draw-in animation is disabled */
+  .a-dash { stroke-dashoffset: 0 !important; }
+}
