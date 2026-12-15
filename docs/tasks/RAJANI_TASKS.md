@@ -11,8 +11,8 @@
 | 01 | Add the 4 AI pages | Easy | – |
 | 02 | SRS draft + use-case and ER diagrams | Easy | – |
 | 03 | QA checklist + calculation test cases | Easy | – |
-| 04 | Forecast page with real data | Medium | Alfi 08 |
-| 05 | Anomalies + Recommendations pages with real data | Medium | Alfi 08 |
+| 04 | Forecast page with real data | Medium | Alfi 06 |
+| 05 | Anomalies + Recommendations pages with real data | Medium | Alfi 06 |
 | 06 | What-If simulator + "Mark as done" with real data | Medium | Anika 08, Rajani 05 |
 | 07 | Full test run on the live site + test report | Medium | Anika 05, Rajani 03 |
 | 08 | Whole-app UI check: phone sizes, states, accessibility | Medium | – |
@@ -49,7 +49,7 @@
 
 ### Task 04: Forecast page with real data
 - **Branch:** `feat/forecast-live`
-- **Needs:** Alfi's Task 08
+- **Needs:** Alfi's Task 06
 - **Make:**
   - `ForecastPage.jsx` gets its forecast and baseline from `api('/insights')` instead of the sample numbers. Remove the preview banner.
   - Add loading, error and empty states. For a new user with fewer than 4 weeks of data, explain that kindly.
@@ -58,7 +58,7 @@
 
 ### Task 05: Anomalies + Recommendations pages with real data
 - **Branch:** `feat/insights-pages-live`
-- **Needs:** Alfi's Task 08
+- **Needs:** Alfi's Task 06
 - **Make:**
   - `AnomaliesPage.jsx` and `RecommendationsPage.jsx` read from `api('/insights')`: spikes with their explanation, and ranked tips with their savings.
   - Add loading, error and empty states (*"No spikes, nice and steady"*).

@@ -15,22 +15,22 @@ Log your transport, electricity and food. See your footprint in kg CO₂e, set a
  │  Tailwind · Recharts │ ◀───────────── │  carbon calc · auth   │ ◀──────────── │  scikit-learn (RF)     │
  │  → Vercel (free)     │                │  → Render (free)      │               │  → Render (free)       │
  └──────────────────────┘                └──────────┬────────────┘               └────────────────────────┘
-                                                    │ supabase-js
+                                                    │ mongoose
                                                     ▼
                                          ┌───────────────────────┐
-                                         │  Supabase (free tier) │
-                                         │  Postgres + Auth      │
+                                         │  MongoDB Atlas (M0)   │
+                                         │  10 collections       │
                                          └───────────────────────┘
 ```
 
-The browser only ever talks to **server/**. The server owns the Supabase keys and calls the ML service. This keeps secrets in one place and makes the system easy to explain in the viva.
+The browser only ever talks to **server/**. The server owns the database connection string and login secret and calls the ML service. This keeps secrets in one place and makes the system easy to explain in the viva.
 
 ## 📁 Repository layout
 
 | Folder | What lives here | Lead |
 |---|---|---|
 | `client/` | React + Vite + Tailwind frontend (pages split across all four; see [Playbook §12](docs/00_TEAM_PLAYBOOK.md#12-frontend-pages-who-builds-what)) | Anika |
-| `server/` | Express API, auth, carbon calculation, Supabase access | Alfi |
+| `server/` | Express API, auth (JWT cookie), carbon calculation, MongoDB access | Alfi |
 | `ml-service/` | FastAPI app, Random Forest forecast, anomaly + baseline logic | Alfi (with Asma) |
 | `docs/` | Team playbook, personal guides, SRS, diagrams, test reports | Everyone |
 | `ref/` | Private reference files — **git-ignored, never pushed** | — |

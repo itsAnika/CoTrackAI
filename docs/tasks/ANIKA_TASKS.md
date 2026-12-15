@@ -12,11 +12,11 @@
 | 02 | Deploy the frontend to Vercel | Easy | – |
 | 03 | UI style guide | Easy | – |
 | 04 | Synthetic weekly dataset for the ML model | Medium | – |
-| 05 | Deploy the server to Render | Medium | Alfi 06, Anika 02 |
-| 06 | Sign-in, Create account and Dashboard with the real API | Medium | Alfi 06 |
-| 07 | First-time flow: Profile → Goal → Dashboard | Medium | Alfi 06, Asma 03 |
-| 08 | Simulator, "mark as done" + monthly report API | Hard | Alfi 08 |
-| 09 | AI Insights hub with real data | Medium | Alfi 08 |
+| 05 | Deploy the server to Render | Medium | Alfi 03, Anika 02 |
+| 06 | Sign-in, Create account and Dashboard with the real API | Medium | Alfi 03 |
+| 07 | First-time flow: Profile → Goal → Dashboard | Medium | Alfi 04, Asma 03 |
+| 08 | Simulator, "mark as done" + monthly report API | Hard | Alfi 06 |
+| 09 | AI Insights hub with real data | Medium | Alfi 06 |
 | 10 | "Saved so far" on the Dashboard + Landing polish | Easy | Anika 08 |
 | 11 | Screenshots, demo script, Frontend report section | Easy | – |
 
@@ -62,11 +62,11 @@
 
 ### Task 05: Deploy the server to Render
 - **Branch:** `chore/deploy-server`
-- **Needs:** Alfi's Task 06 and Anika's Task 02
+- **Needs:** Alfi's Task 03 and Anika's Task 02
 - **Make:**
   - Click by click: a Render **Web Service** from the repo:
     - Root Directory `server`, Build `npm install`, Start `npm start`
-    - env vars added in Render's dashboard, never in git. Ask Alfi for the values, and paste them **yourself**.
+    - env vars added in Render's dashboard, never in git: `MONGODB_URI`, `MONGODB_DB_NAME`, `JWT_SECRET`, `NODE_ENV=production`, `CLIENT_ORIGIN` (the Vercel URL), `ML_SERVICE_URL`. Ask Alfi for the values, and paste them **yourself**. In MongoDB Atlas, Network Access must allow `0.0.0.0/0` so Render can connect.
   - In `client/vercel.json`, add a rewrite of `/api/*` to the Render URL, **before** the catch-all rewrite, so the login cookie stays same-origin.
   - In Vercel → Settings → Environment Variables, set `VITE_USE_MOCK` = `false`, then redeploy.
   - `docs/DEPLOY.md`: the steps, plus the note that the free tier sleeps after 15 minutes.
@@ -74,21 +74,21 @@
 
 ### Task 06: Sign-in, Create account and Dashboard with the real API
 - **Branch:** `feat/anika-pages-live`
-- **Needs:** Alfi's Task 06
+- **Needs:** Alfi's Task 03
 - **Make:** run the app with `VITE_USE_MOCK=false` and Alfi's server. Fix anything on **Anika's** pages that doesn't match the real API: sign-in errors, register checks, Dashboard numbers and the empty state.
 - **Done when:** with the mock off, a new account sees the empty Dashboard, and after adding activities it sees the right totals.
 
 ### Task 07: First-time flow: Profile → Goal → Dashboard
 - **Branch:** `feat/onboarding-flow`
-- **Needs:** Alfi's Task 06 and Asma's Task 03
+- **Needs:** Alfi's Task 04 and Asma's Task 03
 - **Make:** after **Create account**, send the user to the Profile page, then Monthly goal, then the Dashboard, only the first time. Do this in the auth and route logic Anika owns. Don't edit Asma's pages; ask her if a small change is needed.
 - **Done when:** a brand-new account goes Profile → Goal → Dashboard once, and normal sign-ins go straight to the Dashboard.
 
 ### Task 08: Simulator, "mark as done" + monthly report API
 - **Branch:** `feat/simulator-report-api`
-- **Needs:** Alfi's Task 08
-- **Make:** in `server/`, following how Alfi's routes are written:
-  - `POST /api/simulations`: works out before / after / saving for an alternative choice and saves it in `simulation_runs`. It **never changes the activity**.
+- **Needs:** Alfi's Task 06
+- **Make:** in `server/`, following how Alfi's routes, services and models are written (Express + Mongoose):
+  - `POST /api/simulations`: works out before / after / saving for an alternative choice and saves it in `simulation_runs` (a new Mongoose model `server/src/models/SimulationRun.js`). It **never changes the activity**.
   - `PATCH /api/recommendations/:id` with `{status:"completed"}`: re-ranks the remaining tips and returns the total saved.
   - `GET /api/reports/monthly?month=YYYY-MM`: everything the report page needs.
   - Add all three to `client/src/api/mock.js`, with the same shapes.
@@ -97,7 +97,7 @@
 
 ### Task 09: AI Insights hub with real data
 - **Branch:** `feat/insights-hub-live`
-- **Needs:** Alfi's Task 08
+- **Needs:** Alfi's Task 06
 - **Make:** `InsightsPage.jsx` reads `api('/insights')` and shows:
   - a forecast card, with the baseline
   - the newest spike
