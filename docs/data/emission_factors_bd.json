@@ -1,0 +1,15 @@
+[
+  { "category": "transport", "subtype": "walk", "kg_co2e_per_unit": 0, "unit": "km", "source": null, "year": null, "estimate": false },
+  { "category": "transport", "subtype": "cycle", "kg_co2e_per_unit": 0, "unit": "km", "source": null, "year": null, "estimate": false },
+  { "category": "transport", "subtype": "rickshaw", "kg_co2e_per_unit": 0, "unit": "km", "source": null, "year": null, "estimate": false },
+  { "category": "transport", "subtype": "metro", "kg_co2e_per_unit": 0.113, "unit": "km", "source": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026", "year": 2026, "estimate": true },
+  { "category": "transport", "subtype": "bus", "kg_co2e_per_unit": 0.102, "unit": "km", "source": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026", "year": 2026, "estimate": false },
+  { "category": "transport", "subtype": "cng", "kg_co2e_per_unit": 0.114, "unit": "km", "source": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026", "year": 2026, "estimate": true },
+  { "category": "transport", "subtype": "motorbike", "kg_co2e_per_unit": 0.114, "unit": "km", "source": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026", "year": 2026, "estimate": false },
+  { "category": "transport", "subtype": "car", "kg_co2e_per_unit": 0.166, "unit": "km", "source": "https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026", "year": 2026, "estimate": false },
+  { "category": "electricity", "subtype": "grid", "kg_co2e_per_unit": 0.696, "unit": "kWh", "source": "https://ourworldindata.org/grapher/carbon-intensity-electricity?tab=chart&country=BGD", "year": 2025, "estimate": false },
+  { "category": "food", "subtype": "veg", "kg_co2e_per_unit": 0.588, "unit": "meal", "source": "https://ourworldindata.org/grapher/ghg-per-kg-poore", "year": 2018, "estimate": false },
+  { "category": "food", "subtype": "fish", "kg_co2e_per_unit": 1.808, "unit": "meal", "source": "https://ourworldindata.org/grapher/ghg-per-kg-poore", "year": 2018, "estimate": false },
+  { "category": "food", "subtype": "chicken", "kg_co2e_per_unit": 1.432, "unit": "meal", "source": "https://ourworldindata.org/grapher/ghg-per-kg-poore", "year": 2018, "estimate": false },
+  { "category": "food", "subtype": "beef", "kg_co2e_per_unit": 10.393, "unit": "meal", "source": "https://ourworldindata.org/grapher/ghg-per-kg-poore", "year": 2018, "estimate": false }
+]
