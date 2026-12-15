@@ -58,11 +58,15 @@ That's it. No uploading, no merging your own PR, no editing on the GitHub websit
 4. Have ready: **your GitHub username** and the **email on your GitHub account** (GitHub → Settings → Emails). Claude will ask for them, so your commits count for **you**.
 
 ### Every task
-1. Open VS Code. If you don't have the project yet, Claude will download it for you in step 3.
+Your tasks are listed in order in `docs/tasks/YOURNAME_TASKS.md`. **Wait until Anika says go**, then:
+1. Open VS Code with your project folder (or an empty folder the first time; Claude downloads the project for you).
 2. Open the **Claude Code** panel.
 3. Type:
-   > **Do the task in docs/tasks/YOURNAME_TASK_01.md from the CoTrackAI repo (https://github.com/itsAnika/CoTrackAI). My GitHub username is ____ and my GitHub email is ____.**
-4. Claude will:
+   > **Do my next task. My name is ____, my GitHub username is ____ and my GitHub email is ____.**
+
+   The **very first time** (no project on your laptop yet), type this instead:
+   > **Download https://github.com/itsAnika/CoTrackAI into this folder, then do my next task following docs/tasks/HOW_CLAUDE_RUNS_A_TASK.md. My name is ____, my GitHub username is ____ and my GitHub email is ____.**
+4. Claude finds your next task by itself (it checks which of your pull requests are already merged), does all the work, and will:
    - ✅ check your GitHub login and name,
    - ✅ get the latest `main` and make your branch,
    - ✅ add your files,
