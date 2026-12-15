@@ -4,6 +4,7 @@ import { api, localToday } from '../../api/client'
 import { getArt } from '../../assets/illustrations'
 import { useAuth } from '../../context/AuthContext'
 import { usePreferences } from '../../context/PreferencesContext'
+import { installClickSound } from '../../lib/clickSound'
 import { num } from '../../lib/format'
 import { BrandMark, BrandName, InlineSvg, LanguageSwitch, ThemeToggle } from '../ui'
 import { APP_ROUTES } from './appRoutes'
@@ -125,7 +126,7 @@ export function AppPage({ art, artTitle, artText, children }) {
       id="main"
       className="grid grid-cols-1 items-start gap-7 px-4 pt-5 pb-10 md:px-8 md:pt-7 md:pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(320px,38%)]"
     >
-      <div className="*:animate-fade-up">{children}</div>
+      <div className="flex flex-col gap-4 md:gap-5 *:animate-fade-up">{children}</div>
       <figure
         aria-label={t.app.illustration}
         className="relative m-0 aspect-[4/3] animate-art-in overflow-hidden rounded-[28px] bg-sky-50 shadow-lift max-lg:order-first sm:aspect-[16/8] lg:aspect-[4/5]"
@@ -165,6 +166,8 @@ export default function AppLayout() {
       .catch(() => {})
     return () => { active = false }
   }, [version])
+
+  useEffect(() => installClickSound(), [])
 
   const refresh = useCallback(() => setVersion((v) => v + 1), [])
   const data = useMemo(() => ({ version, refresh }), [version, refresh])
