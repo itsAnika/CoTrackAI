@@ -18,10 +18,10 @@ The app calculates **kg CO₂e = quantity × kg CO₂e per unit**. The same rows
 | transport | motorbike | 0.114 | km | [UK GHG conversion factors 2026](https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026) | 2026 | UK "Motorbike, Average" = 0.11367 kg CO₂e per km. Per vehicle. |
 | transport | car | 0.166 | km | [UK GHG conversion factors 2026](https://www.gov.uk/government/publications/greenhouse-gas-reporting-conversion-factors-2026) | 2026 | UK "Average car, unknown fuel" = 0.16591 kg CO₂e per km. Per vehicle. |
 | electricity | grid | 0.696 | kWh | [Ember via Our World in Data](https://ourworldindata.org/grapher/carbon-intensity-electricity?tab=chart&country=BGD) | 2025 | Bangladesh = 696.13 g CO₂e per kWh generated (see Conversion 1). |
-| food | veg | 0.588 | meal | [Poore & Nemecek via Our World in Data](https://ourworldindata.org/grapher/ghg-per-kg-poore) | 2018 | Rice + dal + vegetables (see Conversion 3). |
-| food | fish | 1.808 | meal | [Poore & Nemecek via Our World in Data](https://ourworldindata.org/grapher/ghg-per-kg-poore) | 2018 | Rice + farmed fish (see Conversion 3). |
-| food | chicken | 1.432 | meal | [Poore & Nemecek via Our World in Data](https://ourworldindata.org/grapher/ghg-per-kg-poore) | 2018 | Rice + poultry meat (see Conversion 3). |
-| food | beef | 10.393 | meal | [Poore & Nemecek via Our World in Data](https://ourworldindata.org/grapher/ghg-per-kg-poore) | 2018 | Rice + beef from a beef herd (see Conversion 3). |
+| food | veg | 0.588 | meal | [Poore & Nemecek via Our World in Data](https://ourworldindata.org/grapher/ghg-per-kg-poore) | 2018 | **ESTIMATE** (portion sizes assumed). Rice + dal + vegetables (see Conversion 3). |
+| food | fish | 1.808 | meal | [Poore & Nemecek via Our World in Data](https://ourworldindata.org/grapher/ghg-per-kg-poore) | 2018 | **ESTIMATE** (portion sizes assumed). Rice + farmed fish (see Conversion 3). |
+| food | chicken | 1.432 | meal | [Poore & Nemecek via Our World in Data](https://ourworldindata.org/grapher/ghg-per-kg-poore) | 2018 | **ESTIMATE** (portion sizes assumed). Rice + poultry meat (see Conversion 3). |
+| food | beef | 10.393 | meal | [Poore & Nemecek via Our World in Data](https://ourworldindata.org/grapher/ghg-per-kg-poore) | 2018 | **ESTIMATE** (portion sizes assumed). Rice + beef from a beef herd (see Conversion 3). |
 
 ## Conversions
 
