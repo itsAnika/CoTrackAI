@@ -23,7 +23,7 @@ export async function api(path, { method = 'GET', body, query } = {}) {
     try {
       return await mockApi(path, { method, body, query })
     } catch (err) {
-      throw new ApiError(err.status, err.code)
+      throw new ApiError(err.status ?? 500, err.code ?? 'SERVER_ERROR', err.details)
     }
   }
   const url = new URL('/api' + path, window.location.origin)

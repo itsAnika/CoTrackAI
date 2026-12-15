@@ -25,7 +25,7 @@ const NAV = [
   { group: 'overview', items: [['dashboard', 'dashboard'], ['insights', 'bulb']] },
   { group: 'track', items: [['transport', 'bus'], ['electricity', 'bolt'], ['food', 'bowl'], ['history', 'clock']] },
   { group: 'ai', items: [['forecast', 'trend'], ['anomalies', 'alert'], ['recommendations', 'list'], ['whatif', 'sliders']] },
-  { group: 'plan', items: [['goal', 'target'], ['report', 'file'], ['factors', 'book'], ['profile', 'user']] },
+  { group: 'plan', items: [['goal', 'target'], ['report', 'file'], ['factors', 'book'], ['notifications', 'bell'], ['profile', 'user']] },
 ]
 
 const navLinkCls = ({ isActive }) =>

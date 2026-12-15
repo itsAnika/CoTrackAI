@@ -21,4 +21,5 @@ export const ROUTES = {
   recommendations: '/recommendations',
   whatIf: '/what-if',
   report: '/report',
+  notifications: '/notifications',
 }

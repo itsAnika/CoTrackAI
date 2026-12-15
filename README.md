@@ -3,7 +3,6 @@
 **A personal carbon footprint & sustainability platform for Bangladesh.**
 Log your transport, electricity and food. See your footprint in kg CO₂e, set a monthly reduction goal, get a forecast and ranked tips, and try "what-if" alternatives before you change a habit.
 
-> 4-member university Software Engineering project · 8 weeks · built only on free tools.
 
 ---
 
