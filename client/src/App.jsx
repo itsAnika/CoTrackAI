@@ -10,6 +10,8 @@ import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import { ROUTES } from './routes'
+import FactorsPage from './pages/app/FactorsPage'
+import ProfilePage from './pages/app/ProfilePage'
 
 /*
  * Page owners (docs/00_TEAM_PLAYBOOK.md §12):
@@ -59,6 +61,8 @@ export default function App() {
               <Route element={<AppLayout />}>
                 <Route path={APP_ROUTES.dashboard} element={<DashboardPage />} />
                 <Route path={APP_ROUTES.insights} element={<InsightsPage />} />
+                                <Route path={APP_ROUTES.profile} element={<ProfilePage />} />
+                <Route path={APP_ROUTES.factors} element={<FactorsPage />} />
                 {/* Teammates: add your page routes here. */}
               </Route>
               {/* Pages not built yet → Dashboard (logged-out users are sent to Login first). */}
