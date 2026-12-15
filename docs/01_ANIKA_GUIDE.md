@@ -1,5 +1,7 @@
 # 🎨 Anika's Guide: Frontend, UI/UX & Data Visualization
 
+> **Stack update:** the database is **MongoDB Atlas** (not Supabase), with login done in Express (bcrypt + JWT cookie). Where this guide says Supabase, read MongoDB. Your task list in `docs/tasks/` is always the current plan.
+
 > **Your role in one line:** you make coTrack AI something people can *see and use*, and you keep the team integrating every week.
 >
 > 📎 Shared reference: [00_TEAM_PLAYBOOK.md](00_TEAM_PLAYBOOK.md) (stack, tables, API list, Git, Claude Code tips).

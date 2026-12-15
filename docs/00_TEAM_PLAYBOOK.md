@@ -12,7 +12,7 @@
 1. [What we changed from the original roadmap (and why)](#1-what-we-changed-from-the-original-roadmap-and-why)
 2. [Free accounts everyone needs](#2-free-accounts-everyone-needs)
 3. [The final tech stack](#3-the-final-tech-stack)
-4. [Data model: the 10 Supabase tables](#4-data-model-the-10-supabase-tables)
+4. [Data model: the 10 MongoDB collections](#4-data-model-the-10-mongodb-collections)
 5. [API contract](#5-api-contract)
 6. [The carbon formula](#6-the-carbon-formula)
 7. [The ML plan (kept honest)](#7-the-ml-plan-kept-honest)
@@ -30,9 +30,9 @@ The first roadmap was a good starting point. We changed a few things to make it 
 
 | Original idea | What we do instead | Why |
 |---|---|---|
-| MongoDB Atlas | **Supabase** (Postgres + built-in Auth) | One free dashboard for the database **and** login. Tables are visible in a spreadsheet-like editor, which makes debugging much easier for beginners. |
-| Hand-written bcrypt + JWT | **Supabase Auth**, called from Express | Password hashing and token signing are done for us, correctly. We still expose our own `/api/auth/*` endpoints and still use JWTs (Supabase issues them). |
-| "Collections" | **Tables** | Same 10 names, but in Postgres they're called tables. |
+| (Supabase, our first plan) | **MongoDB Atlas** (free M0) with Mongoose | Alfi had already built a working Express + MongoDB backend, so we kept it instead of starting again. Atlas has a free web view of every collection. |
+| Supabase Auth | **bcrypt + JWT in an httpOnly cookie**, in Express | Passwords are hashed with bcrypt; the login token is a JWT the browser can't read from JavaScript (safer). Already built in `server/`. |
+| "Tables" | **Collections** | Same 10 names; in MongoDB they're called collections, and each Mongoose model in `server/src/models/` is one collection. |
 | ML for everything | **Random Forest for the forecast only.** Anomalies and recommendations use simple, explainable rules. | Rules are easier to build, test and *explain in the viva*. "Spike = more than mean + 2 × std" is a real, defensible method. |
 | Deploy in Week 8 | **Deploy a "hello world" of every part in Week 2**, then redeploy every week | Deployment problems found in Week 8 are panic. Found in Week 2, they're a learning exercise. |
 | PDF report library | **A print-styled Report page + browser "Save as PDF"** (upgrade to `jsPDF` only if time allows) | Zero extra libraries, works everywhere, looks good. |
@@ -47,7 +47,7 @@ Create these in **Week 1**. All are free for students.
 |---|---|---|---|
 | [GitHub](https://github.com) + [Student Developer Pack](https://education.github.com/pack) | Code, PRs, Issues, Project board | Everyone | The Student Pack also gives free GitHub Copilot, which is a good backup if Claude usage runs out. |
 | [Claude Pro](https://claude.ai) → Claude Code | AI pair-programmer in VS Code / terminal | Whoever has Pro | See [§9](#9-using-claude-code-pro-well). If you don't have Pro, use free claude.ai chat for explanations. |
-| [Supabase](https://supabase.com) | Database + Auth | Alfi creates the project, invites everyone | Free projects **pause after ~1 week of no activity**. Click "Restore" in the dashboard if that happens. |
+| [MongoDB Atlas](https://www.mongodb.com/atlas) | Database | Alfi creates the free M0 cluster, invites everyone | In **Network Access** allow `0.0.0.0/0` so Render can connect. Browse data under **Browse Collections**. |
 | [Vercel](https://vercel.com) | Hosts `client/` | Anika | Sign in with GitHub. |
 | [Render](https://render.com) | Hosts `server/` and `ml-service/` | Alfi | Free services **sleep after ~15 min idle**; the first request takes ~1 min to wake up. Open both URLs 2 minutes before a demo. |
 | [Figma](https://figma.com) (Education plan) | Wireframes & UI design | Anika, Rajani | |
@@ -65,8 +65,8 @@ Create these in **Week 1**. All are free for students.
 | Layer | Tools | Why it's beginner-friendly |
 |---|---|---|
 | **Frontend** `client/` | React + Vite, Tailwind CSS, React Router, **Recharts** (charts), Axios or `fetch` | Vite starts in seconds; Tailwind means no separate CSS files; Recharts charts are just React components. |
-| **Backend** `server/` | Node.js (LTS), Express, `@supabase/supabase-js`, `cors`, `dotenv` | Express is the most-documented Node framework; tons of tutorials. |
-| **Database & Auth** | Supabase (Postgres + Auth) | Visual table editor, SQL editor, auth with no crypto code. |
+| **Backend** `server/` | Node.js (LTS), Express, Mongoose, bcrypt, jsonwebtoken, `dotenv` | Express is the most-documented Node framework; tons of tutorials. |
+| **Database & Auth** | MongoDB Atlas (Mongoose) + JWT cookie login | Free cloud database with a web view; login code already written in `server/`. |
 | **ML service** `ml-service/` | Python 3.12, FastAPI, scikit-learn, pandas, joblib, uvicorn | FastAPI auto-generates a test page at `/docs`, so you can try endpoints in the browser. |
 | **Hosting** | Vercel (client), Render (server + ML) | Both deploy automatically on every push to `main`. |
 
@@ -75,24 +75,24 @@ Create these in **Week 1**. All are free for students.
 | File | Variable | Meaning |
 |---|---|---|
 | `server/.env` | `PORT` | e.g. `5000` |
-| | `SUPABASE_URL` | Project URL from Supabase → Settings → API |
-| | `SUPABASE_ANON_KEY` | Used for sign-up / sign-in calls |
-| | `SUPABASE_SERVICE_ROLE_KEY` | **Server only. Never in the client.** Bypasses row security, so every query must filter by the logged-in user's id. |
+| | `MONGODB_URI` | Atlas connection string (Database → Connect → Drivers). **Server only, never in the client.** |
+| | `MONGODB_DB_NAME` | `coTrackAI` |
+| | `JWT_SECRET` | Long random string that signs login tokens. **Server only.** Every query must still filter by the logged-in user's id. |
 | | `ML_SERVICE_URL` | e.g. `http://localhost:8000` locally, the Render URL in production |
 | | `CLIENT_ORIGIN` | e.g. `http://localhost:5173`, used for CORS |
-| `client/.env` | `VITE_API_URL` | e.g. `http://localhost:5000/api` |
+| `client/.env` | `VITE_USE_MOCK` | `false` to use the real server; leave it out to use the built-in fake API |
 
 Each folder will also contain a committed **`.env.example`** with the names but **no values**.
 
 ---
 
-## 4. Data model: the 10 Supabase tables
+## 4. Data model: the 10 MongoDB collections
 
-> This is the agreed *shape*. Alfi writes the real SQL in Week 1–2; Rajani draws it as the ER diagram. If you need a new column, propose it in a PR to this file first.
+> This is the agreed *shape*. Alfi writes the Mongoose models in `server/src/models/` (5 exist already: users, activities, emission_factors, emission_records, carbon_summaries); Rajani draws it as the ER diagram. If you need a new column, propose it in a PR to this file first.
 
 | Table | One row = | Key columns |
 |---|---|---|
-| `users` | A user's profile (login itself lives in Supabase's built-in `auth.users`) | `id` (= auth user id), `name`, `city`, `household_size`, `transport_modes` (list), `onboarded` (bool), `created_at` |
+| `users` | A user and their profile (bcrypt password hash, never returned by the API) | `_id`, `name`, `email`, `password_hash`, `city`, `household_size`, `transport_modes` (list), `onboarded` (bool), `created_at` |
 | `emission_factors` | One Bangladesh-referenced factor | `id`, `category` (`transport` / `electricity` / `food`), `subtype` (e.g. `bus`, `grid`, `beef_meal`), `unit` (`km`, `kWh`, `meal`), `kg_co2e_per_unit`, `source_name`, `source_url`, `source_year` |
 | `activities` | One thing the user logged | `id`, `user_id`, `category`, `subtype`, `quantity`, `unit`, `activity_date`, `note`, `created_at` |
 | `emission_records` | The calculated result for one activity | `id`, `activity_id`, `user_id`, `factor_id`, `kg_co2e`, `calculated_at` |
@@ -266,7 +266,7 @@ The repo root has a `CLAUDE.md`. Claude Code reads it automatically at the start
 Copy one, then fill in the `< >` parts.
 
 **Learn a concept**
-> I'm a beginner on a React + Express + Supabase student project. Explain `<concept, e.g. JWT>` in simple terms, then show where it's used in this repo. Keep it short and give one small example.
+> I'm a beginner on a React + Express + MongoDB student project. Explain `<concept, e.g. JWT>` in simple terms, then show where it's used in this repo. Keep it short and give one small example.
 
 **Start a task**
 > Task: `<what, e.g. build the Activity history table>` for coTrack AI. Read CLAUDE.md and `<@relevant files>`. Don't write code yet. Give me a short plan with the files you'll create or change, and anything I need to decide.
@@ -305,7 +305,7 @@ Copy one, then fill in the `< >` parts.
 
 | Week | Team goal | Anika | Alfi | Asma | Rajani |
 |---|---|---|---|---|---|
-| **1** Setup | Everyone can run the repo; plan agreed | Vite + Tailwind setup, Figma wireframes for all pages, UI style guide | Supabase project, tables, Express skeleton | Emission-factor research table | SRS draft, use-case + ER diagrams |
+| **1** Setup | Everyone can run the repo; plan agreed | Vite + Tailwind setup, Figma wireframes for all pages, UI style guide | MongoDB Atlas, models, Express server | Emission-factor research table | SRS draft, use-case + ER diagrams |
 | **2** Auth | Register / login / profile / goal works end-to-end, **hello-world deployed** | **Landing**, **Sign-in + Create account** pages, layout, routing, Vercel | Auth + profile + goal APIs, Render deploy | **Profile** + **Monthly Goal** pages, Postman auth tests | Auth QA checklist, `EmptyState` component |
 | **3** Activities | Log / edit / delete activities, see kg CO₂e | Shared form components; helps Alfi with activity pages | Activity CRUD + calculation + summary APIs; **Transport**, **Electricity**, **Food** pages | **Emission Factors** page, factor seed JSON | Calculation test cases, bug logging |
 | **4** Dashboard | Dashboard + goal gauge; first forecast in a notebook | **Dashboard** charts & goal gauge | **Activity History** page; weekly summaries; ML skeleton + RF vs baseline | Synthetic weekly dataset (CSV) | **Forecast** page (fake data first), `StatCard`, dashboard QA |

@@ -30,7 +30,7 @@ main ──●────────────●─────────
 | Files were added with GitHub's **"Add files via upload"** button | Uploading skips git, so files landed in the **wrong folders** (an `Alfi/` folder, and 28 files in the top folder instead of `client/`). The app can't see them there. |
 | A pull request was **merged by the same person who made it** | Nobody checked it, so the wrong-folder files went straight into `main`. |
 | Commit messages said only "Add files via upload" | Nobody can tell what changed, and the examiner can't either. |
-| A whole **MongoDB** backend was uploaded | We decided on **Supabase** (see the playbook). It's been kept as a reference, but it shouldn't sit in the repo. |
+| A whole **MongoDB** backend was uploaded into an `Alfi/` folder | It now lives properly in `server/` (Alfi's Task 00), and the team kept MongoDB. The `Alfi/` folder is gone. |
 
 **Good news:** Asma already fixed her part properly in PR #4. 👏 Everything else gets fixed by the tasks below.
 

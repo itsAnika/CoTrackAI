@@ -32,7 +32,7 @@ You are helping a **beginner** on the coTrack AI team. They don't know git, Reac
    | nothing | Not started | **This is the next task.** Continue with step 5. |
 5. **ON HOLD?** If the task is marked ON HOLD in the list, stop and say: *"Waiting for Anika's new plan."*
    **Check its "Needs".** Every task listed under **Needs** must be `MERGED` (same command, with that task's branch). If one isn't, stop and say: *"Task NN needs <person>'s Task MM to be merged first. Please tell Anika."*
-6. **Tell the person** in 3 lines: the task number and title, what you'll make, and what they'll need to do (e.g. "you'll click through 2 pages" or "you'll sign in to Supabase"). Ask *"Shall I start?"*
+6. **Tell the person** in 3 lines: the task number and title, what you'll make, and what they'll need to do (e.g. "you'll click through 2 pages" or "you'll sign in to MongoDB Atlas"). Ask *"Shall I start?"*
 7. Do the task with the **standard steps** in part B.
    - If a detailed file `docs/tasks/<NAME>_TASK_<NN>.md` exists, follow that file exactly instead.
    - Otherwise use the task's entry in the list: **Branch**, **Make**, **Done when**.
@@ -60,7 +60,7 @@ You are helping a **beginner** on the coTrack AI team. They don't know git, Reac
 - **The API contract is `client/src/api/mock.js`.** The frontend already calls these paths and expects these response shapes. A backend task must answer the **same paths with the same shapes**, so the frontend works by setting `VITE_USE_MOCK=false`. When a task adds a **new** endpoint, it also adds a matching fake answer to `mock.js`, so the pages keep working without the backend.
 - Where the playbook and the existing code disagree (paths like `/transport`, cookie sessions instead of Bearer tokens), **follow the existing code** and mention it in the PR.
 - **Secrets:** never read, print or commit `.env` values. Create a `.env.example` with empty values, and ask the person to paste real keys into their own `.env` themselves. Check `.env` is in `.gitignore`.
-- **Things only a human can do** (create a Supabase/Render/Vercel account or project, copy a key, approve a login): give **numbered click-by-click steps**, wait until they say "done", then continue.
+- **Things only a human can do** (create a MongoDB Atlas/Render/Vercel account or project, copy a key, approve a login): give **numbered click-by-click steps**, wait until they say "done", then continue.
 - **Research tasks:** every number needs a real source (link + year). Never invent a source. If you can't find one, mark it **ESTIMATE** and explain how you estimated it. Ask the person to open each link and confirm it shows the number.
 
 ### Step 3: Check it works

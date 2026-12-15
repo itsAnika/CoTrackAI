@@ -1,5 +1,7 @@
 # ⚙️ Alfi's Guide: Backend APIs, Database & ML Service Integration
 
+> **Stack update:** the database is **MongoDB Atlas** (not Supabase), with login done in Express (bcrypt + JWT cookie). Where this guide says Supabase, read MongoDB. Your task list in `docs/tasks/` is always the current plan.
+
 > **Your role in one line:** you build the engine. Every number the user sees is stored, calculated or predicted by code you own.
 >
 > 📎 Shared reference: [00_TEAM_PLAYBOOK.md](00_TEAM_PLAYBOOK.md) (stack, tables, API contract, formula, ML plan, Git, Claude Code).

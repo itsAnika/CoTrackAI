@@ -1,5 +1,7 @@
 # 🔬 Asma's Guide: Emission Data, Forms, API Testing & ML Datasets
 
+> **Stack update:** the database is **MongoDB Atlas** (not Supabase), with login done in Express (bcrypt + JWT cookie). Where this guide says Supabase, read MongoDB. Your task list in `docs/tasks/` is always the current plan.
+
 > **Your role in one line:** you make sure coTrack AI's numbers are **real, sourced and tested**, and you build the forms where users enter their data.
 >
 > 📎 Shared reference: [00_TEAM_PLAYBOOK.md](00_TEAM_PLAYBOOK.md). You don't need to read it all at once. Each week below tells you which part to read.

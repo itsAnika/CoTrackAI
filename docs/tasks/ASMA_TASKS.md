@@ -10,9 +10,9 @@
 |---|---|---|---|
 | 01 | Add Goal, Report and Notifications pages | Easy | – |
 | 02 | Bangladesh emission-factor table (with sources) | Medium | – |
-| 03 | Profile, Goal and Emission factors pages with real data | Medium | Alfi 06, Asma 02 |
-| 04 | API test log | Easy | Alfi 06 |
-| 05 | Notifications page with real data + spike test users | Medium | Alfi 08 |
+| 03 | Profile, Goal and Emission factors pages with real data | Medium | Alfi 04, Asma 02 |
+| 04 | API test log | Easy | Alfi 03 |
+| 05 | Notifications page with real data + spike test users | Medium | Alfi 06 |
 | 06 | Monthly report with real data + Save as PDF | Medium | Anika 08 |
 | 07 | User manual + data documentation | Easy | – |
 
@@ -36,7 +36,7 @@
 
 ### Task 03: Profile, Goal and Emission factors pages with real data
 - **Branch:** `feat/asma-pages-live`
-- **Needs:** Alfi's Task 06 and Asma's Task 02
+- **Needs:** Alfi's Task 04 and Asma's Task 02
 - **Make:**
   - Run the app with `VITE_USE_MOCK=false` and Alfi's server running. Fix anything on Asma's Profile and Factors pages that doesn't match the real API.
   - Connect `GoalPage.jsx` to `GET`/`PUT /api/goals/current`, and remove its preview banner.
@@ -46,7 +46,7 @@
 
 ### Task 04: API test log
 - **Branch:** `test/api-test-log`
-- **Needs:** Alfi's Task 06
+- **Needs:** Alfi's Task 03
 - **Make:**
   - `docs/testing/api_tests.http`, for the VS Code **REST Client** extension (simpler than Postman): one request per endpoint, plus wrong inputs (bad password, future date, negative quantity).
   - `docs/testing/api_test_log.md`: ID, request, expected, actual, Pass/Fail. Run every request with Asma against the local server, and fill in the log.
@@ -55,7 +55,7 @@
 
 ### Task 05: Notifications page with real data + spike test users
 - **Branch:** `feat/notifications-live`
-- **Needs:** Alfi's Task 08
+- **Needs:** Alfi's Task 06
 - **Make:**
   - `NotificationsPage.jsx` reads `api('/notifications')`. Remove the preview banner, and add the empty state *"You're all caught up."*
   - `docs/testing/insight_scenarios.md`: 3 test users with about 8 weeks of activities each: steady, an electricity spike, and a food spike.

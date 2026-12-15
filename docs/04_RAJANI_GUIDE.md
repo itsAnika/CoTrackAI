@@ -1,5 +1,7 @@
 # 📐 Rajani's Guide: SRS, Diagrams, Presentational UI, QA & Demo
 
+> **Stack update:** the database is **MongoDB Atlas** (not Supabase), with login done in Express (bcrypt + JWT cookie). Where this guide says Supabase, read MongoDB. Your task list in `docs/tasks/` is always the current plan.
+
 > **Your role in one line:** you make sure coTrack AI is **well-specified, well-tested and well-presented**. You're the team's quality guardian and storyteller.
 >
 > 📎 Shared reference: [00_TEAM_PLAYBOOK.md](00_TEAM_PLAYBOOK.md). Each week below tells you which part to read; you don't need it all at once.
