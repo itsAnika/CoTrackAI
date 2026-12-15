@@ -4,11 +4,13 @@
 >
 > **Claude:** follow `docs/tasks/HOW_CLAUDE_RUNS_A_TASK.md`. Each task below has a unique **Branch**, which is how you tell whether it's done (its PR is merged).
 
-**Alfi's role:** backend (Express + Supabase), the ML model, and security. Alfi owns the **Transport, Electricity, Food** and **Activity History** pages.
+**Alfi's role:** backend (Express + database), the ML model, and security. Alfi owns the **Transport, Electricity, Food** and **Activity History** pages.
 
 | # | Task | Difficulty | Needs |
 |---|---|---|---|
-| 01 | Move activity pages into `client/` | Easy | – |
+| 00 | Upload my latest backend to `server/` | Easy | – |
+| 01 | Move activity pages into `client/` | Easy | 00 |
+| ⏸️ | **Tasks 02–10 are ON HOLD** until Anika re-plans them from what Task 00 shows | | |
 | 02 | Supabase project + database tables | Medium | – |
 | 03 | Express server skeleton | Medium | 02 |
 | 04 | Login, register and profile API | Hard | 03 |
@@ -21,9 +23,23 @@
 
 ---
 
+### Task 00: Upload my latest backend to `server/`
+- **Branch:** `feat/alfi-backend-upload`
+- **Why:** Alfi already built part of the backend (Express + MongoDB) on his laptop. This puts his **latest** version on GitHub so the team can see what is done and plan the rest from there.
+- **Make:**
+  - Ask Alfi where his latest backend folder is on his laptop (it may be newer than `Alfi/backend/` on GitHub). Copy it into the repo's `server/` folder and delete `server/.gitkeep`. **Never** copy `node_modules/` or any `.env` file.
+  - **Secret check:** search the copied files for passwords, keys or connection strings written into the code (e.g. `mongodb+srv://`, `apiKey`, `secret`). Move any you find into `.env` (not committed) and read them with `process.env`. Make `server/.env.example` with every variable name and **empty** values.
+  - Make sure it starts: `cd server`, `npm install`, then the start script. Alfi puts his real values in `server/.env` **himself**.
+  - `server/README.md`: how to run it, plus a **status table** of every endpoint: path, what it does, and **Works / Partly / Not started**. Also list which of the 10 tables exist as models. This table is what Anika plans the next tasks from.
+  - Leave the `Alfi/` folder alone (Task 01 removes it) and don't change any other code.
+- **Done when:** `server/` is in the PR, `git diff` shows no secrets, the server starts on Alfi's laptop, and the status table is filled in.
+- **After this task:** do Task 01 next. Then **stop**: tasks 02–10 are on hold until Anika updates this list.
+
 ### Task 01: Move activity pages into `client/`
 - **Branch:** `feat/alfi-activity-pages`
 - **Detailed file:** `docs/tasks/ALFI_TASK_01.md` (follow it exactly)
+
+> ⏸️ **ON HOLD: Tasks 02–10 below will be re-planned by Anika from the status table in Task 00. Claude: do not start any of them; say "Waiting for Anika's new plan."**
 
 ### Task 02: Supabase project + database tables
 - **Branch:** `chore/supabase-schema`

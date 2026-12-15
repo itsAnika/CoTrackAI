@@ -44,7 +44,7 @@ You are helping **Alfi**, a beginner university student, make a pull request on 
 ## Why this task exists (tell Alfi this in 2 sentences)
 Alfi's first upload used GitHub's "Add files via upload" button, so his pages landed in a separate `Alfi/` folder that the app never runs. This task moves them to where the app lives (`client/`) and removes the old copy, using real git so his name stays on the history.
 
-About the backend inside `Alfi/backend/`: the team decided to use **Supabase**, not MongoDB, so that code is removed from the repo. **It is not lost:** it stays in git history and in Alfi's own copy on his laptop, so he can reuse ideas when he builds the Supabase backend in `server/` (a later task).
+About the backend inside `Alfi/backend/`: it is an **old copy**. Alfi's latest backend is already in `server/` (his Task 00), so this old copy is removed. It also stays in git history.
 
 ## The files this task touches (nothing else)
 | Action | File |
@@ -112,14 +112,14 @@ Run these from the repo root, **exactly** like this (no Claude co-author line):
 ```bash
 git add client/src/pageRoutes/alfi.jsx   # the moves and the deletion are already staged by git mv / git rm
 git status            # show Alfi: only this task's files, all "new file" / "renamed" / "deleted" / "modified" as expected
-git commit -m "feat: move Alfi's activity pages into client and remove Alfi folder" -m "Transport, Electricity, Food and Activity History now live in client/ and are connected in pageRoutes/alfi.jsx. The old uploaded Alfi/ folder (including the MongoDB backend; the team uses Supabase) is removed."
+git commit -m "feat: move Alfi's activity pages into client and remove Alfi folder" -m "Transport, Electricity, Food and Activity History now live in client/ and are connected in pageRoutes/alfi.jsx. The old uploaded Alfi/ folder (including an old backend copy; the latest backend is in server/) is removed."
 git push -u origin feat/alfi-activity-pages
 ```
 Then open the PR (no Claude footer in the text):
 ```bash
 gh pr create --base main --title "feat: Alfi's activity pages in client (Transport, Electricity, Food, History)" --reviewer itsAnika --body "$(cat <<'BODY'
 ## What
-Moves Alfi's 4 pages from the uploaded `Alfi/` folder into `client/`, connects them in `pageRoutes/alfi.jsx`, and removes `Alfi/` (the MongoDB backend is not used; the team uses Supabase).
+Moves Alfi's 4 pages from the uploaded `Alfi/` folder into `client/`, connects them in `pageRoutes/alfi.jsx`, and removes `Alfi/` (it held an old backend copy; the latest backend is in `server/`).
 
 ## Files
 - moved: `client/src/pages/app/ActivityEntryPage.jsx`, `client/src/pages/app/HistoryPage.jsx`
@@ -147,7 +147,7 @@ Show Alfi the PR link and tell them: "Send this link in the team chat: *PR ready
 Afterwards check the PR's **Checks** with `gh pr checks`. If the build check is red ❌, read the log (`gh run view --log-failed`), fix it inside this task's files, commit with `fix: ...`, and push again. Same rules.
 
 ## Step 5: Explain it to Alfi (important for the viva!)
-Open each file and explain it in simple words: what `ActivityEntryPage` shows for each category and how it saves (`api('/activities', …)`), how `HistoryPage` loads, edits and deletes entries, and what `alfi.jsx` does. Mention that the app currently talks to a fake backend (`client/src/api/mock.js`) and will talk to his real Express + Supabase server later.
+Open each file and explain it in simple words: what `ActivityEntryPage` shows for each category and how it saves (`api('/activities', …)`), how `HistoryPage` loads, edits and deletes entries, and what `alfi.jsx` does. Mention that the app currently talks to a fake backend (`client/src/api/mock.js`) and will talk to his real Express server (in `server/`) later.
 Then ask Alfi these questions **one at a time**, wait for their answer, and give kind feedback:
 1. "Where does the kg CO₂e number come from when you save a bus trip?" (quantity × emission factor for that mode; today the fake mock API computes it, later the Express server will)
 2. "Why is there one ActivityEntryPage for three categories instead of three pages?" (same form logic, the `category` prop changes the fields; less code to maintain)

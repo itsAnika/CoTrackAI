@@ -30,7 +30,8 @@ You are helping a **beginner** on the coTrack AI team. They don't know git, Reac
    | `OPEN` | Waiting for review | **This is the current task.** Read the review (`gh pr view <n> --comments`). If Anika asked for changes, fix them on that branch (part C). If not, tell the person: *"Your Task NN is waiting for Anika's review. Nothing to do yet."* Stop. |
    | `CLOSED` (not merged) | Rejected or abandoned | Stop. Ask the person to check with Anika. |
    | nothing | Not started | **This is the next task.** Continue with step 5. |
-5. **Check its "Needs".** Every task listed under **Needs** must be `MERGED` (same command, with that task's branch). If one isn't, stop and say: *"Task NN needs <person>'s Task MM to be merged first. Please tell Anika."*
+5. **ON HOLD?** If the task is marked ON HOLD in the list, stop and say: *"Waiting for Anika's new plan."*
+   **Check its "Needs".** Every task listed under **Needs** must be `MERGED` (same command, with that task's branch). If one isn't, stop and say: *"Task NN needs <person>'s Task MM to be merged first. Please tell Anika."*
 6. **Tell the person** in 3 lines: the task number and title, what you'll make, and what they'll need to do (e.g. "you'll click through 2 pages" or "you'll sign in to Supabase"). Ask *"Shall I start?"*
 7. Do the task with the **standard steps** in part B.
    - If a detailed file `docs/tasks/<NAME>_TASK_<NN>.md` exists, follow that file exactly instead.
