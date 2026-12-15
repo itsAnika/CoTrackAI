@@ -72,6 +72,6 @@ The per-kg values are from the source. The portion sizes are our assumption.
 
 ## Link check (Asma)
 Open each link and check you can see the number:
-- [ ] Ember / Our World in Data: Bangladesh, 2025, 696.13 g per kWh
-- [ ] UK 2026 factors: open the "flat file" spreadsheet, search for "Average local bus" (0.10151), "Motorbike" (0.11367), "Average car" + "Unknown" (0.16591), "Light rail and tram" (0.02121) and "Electricity: UK" (0.13096)
-- [ ] Poore & Nemecek / Our World in Data: Rice 4.45, Other Pulses 1.79, Other Vegetables 0.53, Fish (farmed) 13.63, Poultry Meat 9.87, Beef (beef herd) 99.48
+- [x] Ember / Our World in Data: Bangladesh, 2025, 696.13 g per kWh
+- [x] UK 2026 factors: open the "flat file" spreadsheet, search for "Average local bus" (0.10151), "Motorbike" (0.11367), "Average car" + "Unknown" (0.16591), "Light rail and tram" (0.02121) and "Electricity: UK" (0.13096)
+- [x] Poore & Nemecek / Our World in Data: Rice 4.45, Other Pulses 1.79, Other Vegetables 0.53, Fish (farmed) 13.63, Poultry Meat 9.87, Beef (beef herd) 99.48
