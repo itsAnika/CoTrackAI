@@ -4,23 +4,25 @@ import AppLayout from './components/app/AppLayout'
 import { APP_ROUTES } from './components/app/appRoutes'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { PreferencesProvider } from './context/PreferencesContext'
-import DashboardPage from './pages/app/DashboardPage'
-import InsightsPage from './pages/app/InsightsPage'
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import alfiRoutes from './pageRoutes/alfi'
+import anikaRoutes from './pageRoutes/anika'
+import asmaRoutes from './pageRoutes/asma'
+import rajaniRoutes from './pageRoutes/rajani'
 import { ROUTES } from './routes'
-import FactorsPage from './pages/app/FactorsPage'
-import ProfilePage from './pages/app/ProfilePage'
 
 /*
- * Page owners (docs/00_TEAM_PLAYBOOK.md §12):
- *   Anika:  Landing, Sign-in + Create account, Dashboard, AI Insights   ← added
- *   Alfi:   Transport, Electricity, Food, Activity History              ← add your routes inside <AppLayout>
- *   Rajani: Forecast, Anomalies, Recommendations, What-If Simulator     ← add your routes inside <AppLayout>
- *   Asma:   Profile, Monthly Goal, Emission Factors, Notifications, Monthly Report
+ * Page owners (docs/00_TEAM_PLAYBOOK.md §12). Each person adds their signed-in pages to
+ * THEIR OWN file in src/pageRoutes/, never here, so two pull requests never edit the same lines.
+ *   Anika:  pageRoutes/anika.jsx   (Landing, Sign-in and Create account are below)
+ *   Alfi:   pageRoutes/alfi.jsx
+ *   Rajani: pageRoutes/rajani.jsx
+ *   Asma:   pageRoutes/asma.jsx
  * Sidebar links to pages that aren't added yet fall back to the Dashboard.
  */
+const APP_PAGES = [...anikaRoutes, ...alfiRoutes, ...rajaniRoutes, ...asmaRoutes]
 
 /* Start each new page at the top (in-page #anchors are left to the browser). */
 function ScrollToTop() {
@@ -59,11 +61,9 @@ export default function App() {
             </Route>
             <Route element={<RequireAuth />}>
               <Route element={<AppLayout />}>
-                <Route path={APP_ROUTES.dashboard} element={<DashboardPage />} />
-                <Route path={APP_ROUTES.insights} element={<InsightsPage />} />
-                                <Route path={APP_ROUTES.profile} element={<ProfilePage />} />
-                <Route path={APP_ROUTES.factors} element={<FactorsPage />} />
-                {/* Teammates: add your page routes here. */}
+                {APP_PAGES.map((page) => (
+                  <Route key={page.path} path={page.path} element={page.element} />
+                ))}
               </Route>
               {/* Pages not built yet → Dashboard (logged-out users are sent to Login first). */}
               <Route path="*" element={<Navigate to={APP_ROUTES.dashboard} replace />} />

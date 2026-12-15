@@ -1,0 +1,31 @@
+# Runs on every pull request (and on main after a merge).
+# It shows a green ✅ or red ❌ in the PR's "Checks" tab, so broken code can't be merged into main.
+# It runs on ALL pull requests, even docs-only ones, because main requires this check to pass.
+name: client-build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - 'client/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Lint
+        run: npm run lint

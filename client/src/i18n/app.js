@@ -10,7 +10,7 @@ const en = {
     overview: 'Overview', track: 'Track', ai: 'AI intelligence', plan: 'Plan & account',
     dashboard: 'Dashboard', insights: 'AI insights', transport: 'Transport', electricity: 'Electricity', food: 'Food',
     history: 'Activity history', forecast: 'Forecast', anomalies: 'Anomalies', recommendations: 'Recommendations',
-    whatif: 'What-If simulator', goal: 'Monthly goal', report: 'Monthly report', factors: 'Emission factors', profile: 'Profile',
+    whatif: 'What-If simulator', goal: 'Monthly goal', report: 'Monthly report', factors: 'Emission factors', notifications: 'Notifications', profile: 'Profile',
     mainNav: 'Main navigation', signOut: 'Sign out', app: 'App /',
     goalMini: 'This month vs goal',
     goalMiniNone: (kg) => `${kg} kg CO₂e · no goal set`, // (not in design)
@@ -18,7 +18,7 @@ const en = {
   titles: {
     dashboard: 'Dashboard', insights: 'AI insights', transport: 'Transport', electricity: 'Electricity', food: 'Food',
     history: 'Activity history', forecast: 'Forecast', anomalies: 'Anomalies', recommendations: 'Recommendations',
-    whatif: 'What-If simulator', goal: 'Monthly goal', report: 'Monthly report', factors: 'Emission factors', profile: 'Profile',
+    whatif: 'What-If simulator', goal: 'Monthly goal', report: 'Monthly report', factors: 'Emission factors', notifications: 'Notifications', profile: 'Profile',
   },
   illustration: 'Illustration',
   units: { kg: 'kg', kgCo2e: 'kg CO₂e', km: 'km', kWh: 'kWh', meal: 'meal(s)', meals: 'meals', trips: (n) => `km × ${n}` },
@@ -148,7 +148,7 @@ const bn = {
     overview: 'সারসংক্ষেপ', track: 'ট্র্যাক করুন', ai: 'এআই ইন্টেলিজেন্স', plan: 'পরিকল্পনা ও অ্যাকাউন্ট',
     dashboard: 'ড্যাশবোর্ড', insights: 'এআই ইনসাইট', transport: 'যাতায়াত', electricity: 'বিদ্যুৎ', food: 'খাবার',
     history: 'কার্যক্রমের ইতিহাস', forecast: 'পূর্বাভাস', anomalies: 'অস্বাভাবিকতা', recommendations: 'পরামর্শ',
-    whatif: 'কী-যদি সিমুলেটর', goal: 'মাসিক লক্ষ্য', report: 'মাসিক রিপোর্ট', factors: 'নিঃসরণ ফ্যাক্টর', profile: 'প্রোফাইল',
+    whatif: 'কী-যদি সিমুলেটর', goal: 'মাসিক লক্ষ্য', report: 'মাসিক রিপোর্ট', factors: 'নিঃসরণ ফ্যাক্টর', notifications: 'নোটিফিকেশন', profile: 'প্রোফাইল',
     mainNav: 'প্রধান নেভিগেশন', signOut: 'সাইন আউট', app: 'অ্যাপ /',
     goalMini: 'এই মাস বনাম লক্ষ্য',
     goalMiniNone: (kg) => `${kg} কেজি CO₂e · লক্ষ্য ঠিক করা হয়নি`,
@@ -156,7 +156,7 @@ const bn = {
   titles: {
     dashboard: 'ড্যাশবোর্ড', insights: 'এআই ইনসাইট', transport: 'যাতায়াত', electricity: 'বিদ্যুৎ', food: 'খাবার',
     history: 'কার্যক্রমের ইতিহাস', forecast: 'পূর্বাভাস', anomalies: 'অস্বাভাবিকতা', recommendations: 'পরামর্শ',
-    whatif: 'কী-যদি সিমুলেটর', goal: 'মাসিক লক্ষ্য', report: 'মাসিক রিপোর্ট', factors: 'নিঃসরণ ফ্যাক্টর', profile: 'প্রোফাইল',
+    whatif: 'কী-যদি সিমুলেটর', goal: 'মাসিক লক্ষ্য', report: 'মাসিক রিপোর্ট', factors: 'নিঃসরণ ফ্যাক্টর', notifications: 'নোটিফিকেশন', profile: 'প্রোফাইল',
   },
   illustration: 'চিত্র',
   units: { kg: 'কেজি', kgCo2e: 'কেজি CO₂e', km: 'কিমি', kWh: 'কিলোওয়াট-ঘণ্টা', meal: 'বেলা', meals: 'বেলা', trips: (n) => `কিমি × ${n}` },

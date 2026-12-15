@@ -13,5 +13,6 @@ export const APP_ROUTES = {
   goal: '/goal',
   report: '/report',
   factors: '/factors',
+  notifications: '/notifications',
   profile: '/profile',
 }
