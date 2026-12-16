@@ -70,6 +70,7 @@ You are helping a **beginner** on the coTrack AI team. They don't know git, Reac
 - `git status`: only this task's files changed. Anything else, stop and ask.
 
 ### Step 4: Commit, push and open the pull request
+- **Tick the task as done:** in the same PR, put ✅ in the **Done** column of this task's row in their `docs/tasks/<NAME>_TASKS.md`, and stage that file too.
 - Stage files **by name** (`git add path/to/file`), never `git add .` or `git add -A`.
 - Commit message `type: description` (`feat:`, `fix:`, `docs:`, `chore:`, `test:`), **with no Co-Authored-By line**.
 - `git push -u origin <branch>`.

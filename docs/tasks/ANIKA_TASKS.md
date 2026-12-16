@@ -6,19 +6,19 @@
 
 **Anika's role:** frontend lead, deployment, the synthetic dataset, the simulator and report API, and reviewer of everyone's PRs. Anika owns the **Landing, Sign-in / Create account, Dashboard** and **AI Insights** pages.
 
-| # | Task | Difficulty | Needs |
-|---|---|---|---|
-| 01 | Landing, Sign-in, Dashboard, AI Insights pages | Easy | – (already merged) |
-| 02 | Deploy the frontend to Vercel | Easy | – |
-| 03 | UI style guide | Easy | – |
-| 04 | Synthetic weekly dataset for the ML model | Medium | – |
-| 05 | Deploy the server to Render | Medium | Alfi 03, Anika 02 |
-| 06 | Sign-in, Create account and Dashboard with the real API | Medium | Alfi 03 |
-| 07 | First-time flow: Profile → Goal → Dashboard | Medium | Alfi 04, Asma 03 |
-| 08 | Simulator, "mark as done" + monthly report API | Hard | Alfi 06 |
-| 09 | AI Insights hub with real data | Medium | Alfi 06 |
-| 10 | "Saved so far" on the Dashboard + Landing polish | Easy | Anika 08 |
-| 11 | Screenshots, demo script, Frontend report section | Easy | – |
+| # | Task | Difficulty | Needs | Done |
+|---|---|---|---|---|
+| 01 | Landing, Sign-in, Dashboard, AI Insights pages | Easy | – (already merged) | ✅ |
+| 02 | Deploy the frontend to Vercel | Easy | – |  |
+| 03 | UI style guide | Easy | – |  |
+| 04 | Synthetic weekly dataset for the ML model | Medium | – |  |
+| 05 | Deploy the server to Render | Medium | Alfi 03, Anika 02 |  |
+| 06 | Sign-in, Create account and Dashboard with the real API | Medium | Alfi 03 |  |
+| 07 | First-time flow: Profile → Goal → Dashboard | Medium | Alfi 04, Asma 03 |  |
+| 08 | Simulator, "mark as done" + monthly report API | Hard | Alfi 06 |  |
+| 09 | AI Insights hub with real data | Medium | Alfi 06 |  |
+| 10 | "Saved so far" on the Dashboard + Landing polish | Easy | Anika 08 |  |
+| 11 | Screenshots, demo script, Frontend report section | Easy | – |  |
 
 ---
 

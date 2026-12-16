@@ -6,17 +6,17 @@
 
 **Alfi's role:** backend (Express + MongoDB Atlas), the ML model, and security. Alfi owns the **Transport, Electricity, Food** and **Activity History** pages.
 
-| # | Task | Difficulty | Needs |
-|---|---|---|---|
-| 00 | Upload my latest backend to `server/` | Easy | – |
-| 01 | Move activity pages into `client/` | Easy | 00 |
-| 02 | Real emission factors in the database | Medium | – |
-| 03 | MongoDB Atlas setup + real test of the working endpoints | Medium | 02 |
-| 04 | Monthly goal API | Medium | 03 |
-| 05 | ML service + forecast model vs baseline | Hard | Anika 04 |
-| 06 | Insights + notifications API | Hard | 04, 05 |
-| 07 | Security pass + two-account test | Hard | Anika 08 |
-| 08 | API and ML documentation | Medium | 07 |
+| # | Task | Difficulty | Needs | Done |
+|---|---|---|---|---|
+| 00 | Upload my latest backend to `server/` | Easy | – | ✅ |
+| 01 | Move activity pages into `client/` | Easy | 00 | ✅ |
+| 02 | Real emission factors in the database | Medium | – |  |
+| 03 | MongoDB Atlas setup + real test of the working endpoints | Medium | 02 |  |
+| 04 | Monthly goal API | Medium | 03 |  |
+| 05 | ML service + forecast model vs baseline | Hard | Anika 04 |  |
+| 06 | Insights + notifications API | Hard | 04, 05 |  |
+| 07 | Security pass + two-account test | Hard | Anika 08 |  |
+| 08 | API and ML documentation | Medium | 07 |  |
 
 ---
 

@@ -6,16 +6,16 @@
 
 **Rajani's role:** requirements (SRS and diagrams), the QA checklist, the UI check and the slides. Rajani owns the **Forecast, Anomalies, Recommendations** and **What-If** pages.
 
-| # | Task | Difficulty | Needs |
-|---|---|---|---|
-| 01 | Add the 4 AI pages | Easy | – |
-| 02 | SRS draft + use-case and ER diagrams | Easy | – |
-| 03 | QA checklist + calculation test cases | Easy | – |
-| 04 | Forecast page with real data | Medium | Alfi 06 |
-| 05 | Anomalies + Recommendations pages with real data | Medium | Alfi 06 |
-| 06 | What-If simulator + "Mark as done" with real data | Medium | Anika 08, Rajani 05 |
-| 07 | Whole-app UI check: phone sizes, states, accessibility | Medium | – |
-| 08 | Slides + viva question bank | Easy | – |
+| # | Task | Difficulty | Needs | Done |
+|---|---|---|---|---|
+| 01 | Add the 4 AI pages | Easy | – | ✅ |
+| 02 | SRS draft + use-case and ER diagrams | Easy | – |  |
+| 03 | QA checklist + calculation test cases | Easy | – |  |
+| 04 | Forecast page with real data | Medium | Alfi 06 |  |
+| 05 | Anomalies + Recommendations pages with real data | Medium | Alfi 06 |  |
+| 06 | What-If simulator + "Mark as done" with real data | Medium | Anika 08, Rajani 05 |  |
+| 07 | Whole-app UI check: phone sizes, states, accessibility | Medium | – |  |
+| 08 | Slides + viva question bank | Easy | – |  |
 
 ---
 

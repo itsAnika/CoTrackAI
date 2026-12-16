@@ -6,16 +6,16 @@
 
 **Asma's role:** the Bangladesh emission factors, API testing, the full test run on the live site, and the user manual. Asma owns the **Profile, Monthly goal, Emission factors, Notifications** and **Monthly report** pages.
 
-| # | Task | Difficulty | Needs |
-|---|---|---|---|
-| 01 | Add Goal, Report and Notifications pages | Easy | – |
-| 02 | Bangladesh emission-factor table (with sources) | Medium | – |
-| 03 | Profile, Goal and Emission factors pages with real data | Medium | Alfi 04, Asma 02 |
-| 04 | API test log | Easy | Alfi 03 |
-| 05 | Notifications page with real data + spike test users | Medium | Alfi 06 |
-| 06 | Monthly report with real data + Save as PDF | Medium | Anika 08 |
-| 07 | Full test run on the live site + test report | Medium | Anika 05, Rajani 03 |
-| 08 | User manual + data documentation | Easy | – |
+| # | Task | Difficulty | Needs | Done |
+|---|---|---|---|---|
+| 01 | Add Goal, Report and Notifications pages | Easy | – | ✅ |
+| 02 | Bangladesh emission-factor table (with sources) | Medium | – | ✅ |
+| 03 | Profile, Goal and Emission factors pages with real data | Medium | Alfi 04, Asma 02 |  |
+| 04 | API test log | Easy | Alfi 03 |  |
+| 05 | Notifications page with real data + spike test users | Medium | Alfi 06 |  |
+| 06 | Monthly report with real data + Save as PDF | Medium | Anika 08 |  |
+| 07 | Full test run on the live site + test report | Medium | Anika 05, Rajani 03 |  |
+| 08 | User manual + data documentation | Easy | – |  |
 
 ---
 
