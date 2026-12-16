@@ -4,7 +4,7 @@
 >
 > **Claude:** follow `docs/tasks/HOW_CLAUDE_RUNS_A_TASK.md`. Each task below has a unique **Branch**, which is how you tell whether it's done (its PR is merged). Rajani is an absolute beginner, so keep messages short and check she understands.
 
-**Rajani's role:** requirements (SRS and diagrams), quality testing, the UI check and the slides. Rajani owns the **Forecast, Anomalies, Recommendations** and **What-If** pages.
+**Rajani's role:** requirements (SRS and diagrams), the QA checklist, the UI check and the slides. Rajani owns the **Forecast, Anomalies, Recommendations** and **What-If** pages.
 
 | # | Task | Difficulty | Needs |
 |---|---|---|---|
@@ -14,9 +14,8 @@
 | 04 | Forecast page with real data | Medium | Alfi 06 |
 | 05 | Anomalies + Recommendations pages with real data | Medium | Alfi 06 |
 | 06 | What-If simulator + "Mark as done" with real data | Medium | Anika 08, Rajani 05 |
-| 07 | Full test run on the live site + test report | Medium | Anika 05, Rajani 03 |
-| 08 | Whole-app UI check: phone sizes, states, accessibility | Medium | – |
-| 09 | Slides + viva question bank | Easy | – |
+| 07 | Whole-app UI check: phone sizes, states, accessibility | Medium | – |
+| 08 | Slides + viva question bank | Easy | – |
 
 ---
 
@@ -74,16 +73,7 @@
   - Add 3 simulator checks, worked out by hand, to `docs/testing/QA_CHECKLIST.md`. One of them: "the original activity is unchanged".
 - **Done when:** all 3 checks pass, and Rajani can explain why the simulator is "non-destructive".
 
-### Task 07: Full test run on the live site + test report
-- **Branch:** `test/full-qa-run`
-- **Needs:** Anika's Task 05 and Rajani's Task 03
-- **Make:**
-  - Run the whole `QA_CHECKLIST.md` on the **deployed** site with a fresh account, filling in a "Run 2" column.
-  - Turn each failure into a GitHub Issue (`gh issue create`): steps, expected vs actual, severity. Rajani reads each one before it's posted.
-  - `docs/testing/TEST_REPORT.md`: totals, pass rate, bugs found and fixed, known limitations.
-- **Done when:** every check has a result, and every failure has an Issue.
-
-### Task 08: Whole-app UI check: phone sizes, states, accessibility
+### Task 07: Whole-app UI check: phone sizes, states, accessibility
 - **Branch:** `test/ui-check`
 - **Make:**
   - Check **every** page at phone (375px), tablet and laptop widths. Use the browser's device toolbar (**F12 → Ctrl+Shift+M**), and show Rajani how.
@@ -96,7 +86,7 @@
   - Every problem becomes a GitHub Issue for that page's owner, labelled `frontend`. Rajani does **not** edit other people's pages.
 - **Done when:** every page is checked, and every problem has an Issue.
 
-### Task 09: Slides + viva question bank
+### Task 08: Slides + viva question bank
 - **Branch:** `docs/slides-viva`
 - **Make:**
   - `docs/presentation/SLIDES.md`: 12–15 slides, each with a title, its points, speaker notes and the owner of that slide, based on Rajani's guide (Week 8). Ready to paste into Canva or Google Slides.
