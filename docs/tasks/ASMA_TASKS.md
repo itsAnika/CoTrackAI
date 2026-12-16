@@ -4,7 +4,7 @@
 >
 > **Claude:** follow `docs/tasks/HOW_CLAUDE_RUNS_A_TASK.md`. Each task below has a unique **Branch**, which is how you tell whether it's done (its PR is merged). Asma is an absolute beginner, so keep messages short and check she understands.
 
-**Asma's role:** the Bangladesh emission factors, API testing and the user manual. Asma owns the **Profile, Monthly goal, Emission factors, Notifications** and **Monthly report** pages.
+**Asma's role:** the Bangladesh emission factors, API testing, the full test run on the live site, and the user manual. Asma owns the **Profile, Monthly goal, Emission factors, Notifications** and **Monthly report** pages.
 
 | # | Task | Difficulty | Needs |
 |---|---|---|---|
@@ -14,7 +14,8 @@
 | 04 | API test log | Easy | Alfi 03 |
 | 05 | Notifications page with real data + spike test users | Medium | Alfi 06 |
 | 06 | Monthly report with real data + Save as PDF | Medium | Anika 08 |
-| 07 | User manual + data documentation | Easy | – |
+| 07 | Full test run on the live site + test report | Medium | Anika 05, Rajani 03 |
+| 08 | User manual + data documentation | Easy | – |
 
 ---
 
@@ -71,7 +72,16 @@
   - A friendly empty state for a month with no data.
 - **Done when:** Asma saves a real report as a PDF, and it looks clean on A4.
 
-### Task 07: User manual + data documentation
+### Task 07: Full test run on the live site + test report
+- **Branch:** `test/full-qa-run`
+- **Needs:** Anika's Task 05 (live server) and Rajani's Task 03 (her QA checklist)
+- **Make:**
+  - Run the whole `docs/testing/QA_CHECKLIST.md` (written by Rajani) on the **deployed** site with a fresh account, and fill in a "Run 2" column.
+  - Turn each failure into a GitHub Issue (`gh issue create`): steps, expected vs actual, severity. Asma reads each one before it's posted.
+  - `docs/testing/TEST_REPORT.md`: totals, pass rate, bugs found and fixed, known limitations.
+- **Done when:** every check has a result, and every failure has an Issue.
+
+### Task 08: User manual + data documentation
 - **Branch:** `docs/user-manual`
 - **Make:**
   - `docs/USER_MANUAL.md` with simple steps for each part of the app:
