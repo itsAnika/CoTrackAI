@@ -3,6 +3,8 @@
 **A personal carbon footprint & sustainability platform for Bangladesh.**
 Log your transport, electricity and food. See your footprint in kg CO₂e, set a monthly reduction goal, get a forecast and ranked tips, and try "what-if" alternatives before you change a habit.
 
+**Live site:** https://co-track-ai.vercel.app (uses built-in sample data until the backend is deployed)
+
 
 ---
 
