@@ -1,6 +1,6 @@
 /*
  * Environment configuration.
- * Secrets come only from backend/.env (never committed, never sent to the frontend).
+ * Secrets come only from server/.env (never committed, never sent to the frontend).
  */
 import dotenv from 'dotenv'
 import path from 'node:path'
@@ -13,7 +13,7 @@ function required(name) {
   const value = process.env[name]
   if (!value || !value.trim()) {
     // Name the missing variable, never print any value.
-    throw new Error(`Missing required environment variable ${name} (set it in backend/.env)`)
+    throw new Error(`Missing required environment variable ${name} (set it in server/.env)`)
   }
   return value.trim()
 }

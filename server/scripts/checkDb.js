@@ -1,6 +1,6 @@
 /*
  * MongoDB connection doctor:  npm run check:db
- * Checks how MONGODB_URI in backend/.env is written and then tries to connect.
+ * Checks how MONGODB_URI in server/.env is written and then tries to connect.
  * It prints only yes/no findings and error types — never the URI, user name or password.
  */
 import dotenv from 'dotenv'
@@ -17,16 +17,16 @@ const report = (good, text) => { findings.push(good); console.log(`${ok(good)} $
 console.log('coTrack AI — MongoDB connection check (no secrets are printed)\n')
 
 if (!fs.existsSync(envPath)) {
-  report(false, 'backend/.env exists')
+  report(false, 'server/.env exists')
   process.exit(1)
 }
-report(true, 'backend/.env exists')
+report(true, 'server/.env exists')
 
 const raw = fs.readFileSync(envPath, 'utf8')
 report(!raw.startsWith('﻿'), 'file has no BOM at the start (save as UTF-8 without BOM)')
 const lines = raw.split(/\r?\n/).filter((l) => /^\s*MONGODB_URI\s*=/.test(l))
 report(lines.length === 1, `MONGODB_URI is defined exactly once (found ${lines.length})`)
-if (process.env.MONGODB_URI) report(false, 'no MONGODB_URI is set in the Windows/terminal environment (it would override backend/.env)')
+if (process.env.MONGODB_URI) report(false, 'no MONGODB_URI is set in the Windows/terminal environment (it would override server/.env)')
 
 const rawValue = (lines[0] || '').replace(/^\s*MONGODB_URI\s*=\s*/, '')
 const parsed = dotenv.parse(raw).MONGODB_URI || ''
@@ -68,7 +68,7 @@ Atlas received the connection but rejected the USER NAME or PASSWORD:
   • Use the user from Atlas → Security → Database Access (not your Atlas website login).
   • Make sure that user belongs to the same Atlas project as this cluster.
   • Easiest fix: Database Access → Edit user → Edit Password → set a new password using
-    only letters and numbers → Update User, wait ~1 minute, paste it into backend/.env.`)
+    only letters and numbers → Update User, wait ~1 minute, paste it into server/.env.`)
   } else if (/whitelist|ServerSelection|timed out/i.test(msg)) {
     console.log('\nCould not reach the cluster: check Atlas → Network Access allows your current IP.')
   } else if (/ENOTFOUND|querySrv/i.test(msg)) {

@@ -40,9 +40,9 @@ export function createApp() {
   api.use(notFoundHandler)
   app.use('/api', api)
 
-  // Production: serve the built frontend (frontend/dist) from the same origin.
+  // Production: serve the built frontend (client/dist) from the same origin.
   const here = path.dirname(fileURLToPath(import.meta.url))
-  const dist = path.resolve(here, '../../frontend/dist')
+  const dist = path.resolve(here, '../../client/dist')
   if (fs.existsSync(dist)) {
     app.use(
       helmet.contentSecurityPolicy({
