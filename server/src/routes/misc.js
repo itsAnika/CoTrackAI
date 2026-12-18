@@ -1,7 +1,7 @@
 import { Router } from 'express'
 import { requireAuth } from '../middleware/auth.js'
 import { buildDashboard } from '../services/dashboard.js'
-import { listActiveFactors } from '../services/factors.js'
+import { isEstimate, listActiveFactors } from '../services/factors.js'
 import { asyncHandler } from '../utils/http.js'
 import { clientToday } from '../utils/validate.js'
 
@@ -23,6 +23,11 @@ factorsRouter.get('/', asyncHandler(async (_req, res) => {
       year: f.year,
       source: f.source,
       version: f.version,
+      // Task 02 (added fields; the ones above are unchanged):
+      estimate: isEstimate(f), // true = provisional/unsourced, not a verified source value
+      status: f.status ?? null, // verified | provisional | unsourced
+      gasBasis: f.gasBasis ?? null, // CO2 (CH4/N2O excluded) | CO2e
+      sourceUrl: f.sourceUrl ?? null,
     })),
   })
 }))

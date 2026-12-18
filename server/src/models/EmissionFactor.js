@@ -13,6 +13,20 @@ const emissionFactorSchema = new mongoose.Schema(
     source: { type: String, default: null }, // null = "Source to add"
     version: { type: String, default: 'v1-draft' },
     isActive: { type: Boolean, default: true },
+
+    // Source metadata (Task 02). All optional: older documents without them keep working.
+    estimate: { type: Boolean }, // true = not a verified source value (see status)
+    status: { type: String, enum: ['verified', 'provisional', 'unsourced'] },
+    scope: { type: String }, // bangladesh | regional-proxy | global-average | derived-estimate | method-rule | unsourced
+    gasBasis: { type: String, enum: ['CO2', 'CO2e'] }, // CO2 = carbon dioxide only (CH4/N2O excluded)
+    unitBasis: { type: String }, // e.g. "kg CO2 per passenger-km"
+    publicationYear: { type: Number, default: undefined },
+    dataYear: { type: Number, default: undefined },
+    sourceUrl: { type: String, default: undefined },
+    methodology: { type: String },
+    assumptions: { type: [String], default: undefined },
+    supersededBy: { type: String }, // set when a newer version of the same factor becomes active
+    deactivatedAt: { type: Date },
   },
   { collection: 'emission_factors', timestamps: true },
 )
