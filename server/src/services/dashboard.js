@@ -5,6 +5,7 @@ import { EmissionRecord } from '../models/EmissionRecord.js'
 import { round } from './calculation.js'
 import { monthKey } from './summary.js'
 import { toPublicActivity } from './activities.js'
+import { getCurrentGoal } from './goals.js'
 
 const DAY = 86400000
 const CATS = ['transport', 'electricity', 'food']
@@ -27,7 +28,7 @@ export async function buildDashboard(userId, today) {
   const lastMonthDate = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() - 1, 1))
   const lastKey = monthKey(lastMonthDate)
 
-  const [summaries, activityCount, recent, weeklyRows] = await Promise.all([
+  const [summaries, activityCount, recent, weeklyRows, goal] = await Promise.all([
     CarbonSummary.find({ userId: uid, period: 'month', periodKey: { $in: [thisKey, lastKey] } }),
     Activity.countDocuments({ userId: uid }),
     Activity.find({ userId: uid }).sort({ date: -1, createdAt: -1 }).limit(5),
@@ -41,6 +42,7 @@ export async function buildDashboard(userId, today) {
         },
       },
     ]),
+    getCurrentGoal(userId, today, null),
   ])
 
   const thisMonth = summaries.find((s) => s.periodKey === thisKey)
@@ -69,8 +71,8 @@ export async function buildDashboard(userId, today) {
     topCategory: top ? { category: top, share: total ? byCategory[top] / total : 0 } : null,
     weekly: weeks,
     recent: recent.map(toPublicActivity),
-    // Not implemented in this phase (UI only): goal, forecast, AI insights
-    goal: null,
+    // Task 04: this month's goal (target, used, % used) or null. Forecast and AI insights come later.
+    goal,
     forecast: null,
   }
 }

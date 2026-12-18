@@ -134,8 +134,43 @@ function dashboard(db, today) {
     topCategory: top ? { category: top, share: thisMonth.byCategory[top] / thisMonth.totalKg } : null,
     weekly,
     recent: [...list].sort(newestFirst).slice(0, 5),
-    goal: null, forecast: null,
+    goal: currentGoal(db, today), forecast: null,
   }
+}
+
+/* ---------- monthly goal (same rules and shape as server/src/services/goals.js) ---------- */
+const prevMonthKey = (today) => { const t = parseDay(today); return localDay(new Date(t.getFullYear(), t.getMonth() - 1, 1)).slice(0, 7) }
+
+function goalSummary(goal, usedKg) {
+  if (!goal) return null
+  const baselineKg = round(goal.baselineKg || 0)
+  const targetKg = goal.goalType === 'percent' ? round(baselineKg * (1 - goal.goalValue / 100)) : round(goal.goalValue)
+  const used = round(usedKg || 0)
+  let percentUsed = 0
+  if (targetKg > 0) percentUsed = round((used / targetKg) * 100, 1)
+  else if (used > 0) percentUsed = null
+  return {
+    month: goal.month, goalType: goal.goalType, goalValue: goal.goalValue, baselineKg, targetKg, usedKg: used, percentUsed,
+    reductionPct: baselineKg > 0 ? round(((baselineKg - targetKg) / baselineKg) * 100, 1) : null,
+    status: used > targetKg ? 'above' : 'on_track',
+    updatedAt: goal.updatedAt || null,
+  }
+}
+
+const currentGoal = (db, today) => goalSummary(db.goals?.[today.slice(0, 7)], monthTotals(db.activities, today.slice(0, 7)).totalKg)
+
+function setGoal(db, body, today) {
+  const goalType = body?.goalType
+  if (!['percent', 'kg_cap'].includes(goalType)) throw fail(400, 'VALIDATION', { field: 'goalType', rule: 'oneOf' })
+  const v = body.goalValue === '' || body.goalValue === null ? NaN : Number(body.goalValue)
+  if (!Number.isFinite(v)) throw fail(400, 'VALIDATION', { field: 'goalValue', rule: 'number' })
+  if (goalType === 'percent' && !(v >= 1 && v <= 100)) throw fail(400, 'VALIDATION', { field: 'goalValue', rule: v < 1 ? 'min' : 'max' })
+  if (goalType === 'kg_cap' && !(v > 0 && v <= 1000000)) throw fail(400, 'VALIDATION', { field: 'goalValue', rule: v > 0 ? 'max' : 'min' })
+  const baselineKg = monthTotals(db.activities, prevMonthKey(today)).totalKg
+  if (goalType === 'percent' && !(baselineKg > 0)) throw fail(400, 'VALIDATION', { field: 'goalType', rule: 'noBaseline' })
+  const month = today.slice(0, 7)
+  db.goals = { ...db.goals, [month]: { month, goalType, goalValue: Math.round(v * 100) / 100, baselineKg, updatedAt: new Date().toISOString() } }
+  return currentGoal(db, today)
 }
 
 function monthly(list) {
@@ -203,6 +238,14 @@ export async function mockApi(path, { method = 'GET', body, query = {} } = {}) {
   if (path === '/auth/me') return { user: db.user }
   if (path === '/dashboard') return dashboard(db, today)
   if (path === '/factors') return { factors: FACTORS }
+  if (path === '/goals/current') {
+    if (method === 'PUT') {
+      const goal = setGoal(db, body, today)
+      save(db)
+      return { goal }
+    }
+    return { goal: currentGoal(db, today) }
+  }
 
   if (path === '/profile') {
     if (method === 'PUT') {
@@ -257,6 +300,6 @@ export async function mockApi(path, { method = 'GET', body, query = {} } = {}) {
     }
   }
 
-  // Endpoints for features that aren't built yet (forecast, goal, report …).
+  // Endpoints for features that aren't built yet (forecast, report …).
   throw fail(503, 'SERVER_UNREACHABLE')
 }

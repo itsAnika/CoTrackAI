@@ -61,3 +61,15 @@ export function clientToday(value) {
   const diffDays = Math.abs(d - serverDay) / 86400000
   return diffDays <= 1 ? d : serverDay
 }
+
+/* Monthly goal (PUT /api/goals/current): percent 1–100, or a kg cap above 0. */
+export function goalInput(body) {
+  const goalType = oneOf(body?.goalType, 'goalType', ['percent', 'kg_cap'])
+  const goalValue = goalType === 'percent'
+    ? num(body?.goalValue, 'goalValue', { min: 1, max: 100 })
+    : num(body?.goalValue, 'goalValue', { min: 0, max: 1000000 })
+  if (goalType === 'kg_cap' && !(goalValue > 0)) throw badRequest('VALIDATION', { field: 'goalValue', rule: 'min', min: 0 })
+  return { goalType, goalValue: round2(goalValue) }
+}
+
+const round2 = (n) => Math.round(n * 100) / 100

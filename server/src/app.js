@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { errorHandler, notFoundHandler, requireAppHeader } from './middleware/errors.js'
 import activitiesRouter from './routes/activities.js'
 import authRouter from './routes/auth.js'
+import goalsRouter from './routes/goals.js'
 import { dashboardRouter, factorsRouter } from './routes/misc.js'
 import profileRouter from './routes/profile.js'
 
@@ -37,6 +38,7 @@ export function createApp() {
   api.use('/activities', activitiesRouter)
   api.use('/factors', factorsRouter)
   api.use('/dashboard', dashboardRouter)
+  api.use('/goals', goalsRouter)
   api.use(notFoundHandler)
   app.use('/api', api)
 
