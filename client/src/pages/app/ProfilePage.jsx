@@ -56,12 +56,18 @@ export default function ProfilePage() {
   const [invalid, setInvalid] = useState(null)
   const [restoreMsg, setRestoreMsg] = useState(null)
   const [restoring, setRestoring] = useState(false)
+  const [loading, setLoading] = useState(true) // true until GET /api/profile answers
+  const [loadError, setLoadError] = useState(null)
 
   // Always show the latest saved profile from MongoDB
   useEffect(() => {
     api('/profile')
       .then((d) => { setUser(d.user); setForm(toForm(d.user)) })
-      .catch((e) => e.status === 401 && sessionEnded())
+      .catch((e) => {
+        if (e.status === 401) sessionEnded()
+        else setLoadError(e) // server or database not reachable: say so above the form
+      })
+      .finally(() => setLoading(false))
   }, [setUser, sessionEnded])
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e?.target ? e.target.value : e }))
@@ -119,7 +125,9 @@ export default function ProfilePage() {
       <Card as="form" noValidate onSubmit={save}>
         <CardHead>
           <CardTitle>{p.about}</CardTitle>
+          {loading && <span className="text-[13px] text-muted">{app.common.loading}</span>}
         </CardHead>
+        {loadError && <div className="mb-3"><Notice kind="error">{errorText(loadError, app)}</Notice></div>}
         <FormGrid>
           <Field id="pName" label={p.fullName}>
             <Input id="pName" value={form.name} required autoComplete="name" onChange={set('name')} aria-invalid={inv('name')} />
@@ -150,7 +158,7 @@ export default function ProfilePage() {
         />
         <div className="mt-[14px]"><Notice kind={message?.kind}>{message?.text}</Notice></div>
         <FormActions className="mt-[18px]">
-          <button type="submit" disabled={busy} className={btn('primary')}>
+          <button type="submit" disabled={busy || loading} className={btn('primary')}>
             {busy ? app.common.saving : p.saveProfile}
           </button>
         </FormActions>
