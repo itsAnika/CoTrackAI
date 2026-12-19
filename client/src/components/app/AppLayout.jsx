@@ -34,7 +34,7 @@ const navLinkCls = ({ isActive }) =>
     isActive ? 'bg-sage-50 font-semibold text-forest-deep' : 'font-medium text-ink-2 hover:bg-nav-hover',
   )
 
-function Sidebar({ monthTotal, onSignOut }) {
+function Sidebar({ monthTotal, goal, onSignOut }) {
   const { t, lang } = usePreferences()
   const n = t.app.nav
   const signOutBtn = (extra = '') => (
@@ -84,10 +84,12 @@ function Sidebar({ monthTotal, onSignOut }) {
         <div className="rounded-2xl bg-cream p-[14px] text-[13px]">
           <div className="flex justify-between gap-2">
             <strong>{n.goalMini}</strong>
-            <span className="tabular-nums">—</span>
+            <span className="tabular-nums">{goal ? `${num(Math.min(100, goal.percentUsed ?? 100), lang, 0)}%` : '—'}</span>
           </div>
-          <Bar pct={0} height="h-[10px]" className="mt-2" />
-          <div className="mt-[6px] text-muted">{n.goalMiniNone(num(monthTotal, lang, 0))}</div>
+          <Bar pct={goal ? goal.percentUsed ?? 100 : 0} height="h-[10px]" className="mt-2" />
+          <div className="mt-[6px] text-muted">
+            {goal ? n.goalMiniOf(num(goal.usedKg, lang, 0), num(goal.targetKg, lang, 0)) : n.goalMiniNone(num(monthTotal, lang, 0))}
+          </div>
         </div>
         {signOutBtn('mt-2 w-full')}
       </div>
@@ -151,6 +153,7 @@ export default function AppLayout() {
   const { pathname } = useLocation()
   const [version, setVersion] = useState(0)
   const [monthTotal, setMonthTotal] = useState(0)
+  const [goal, setGoal] = useState(null)
 
   const pageKey = Object.keys(APP_ROUTES).find((k) => APP_ROUTES[k] === pathname) || 'dashboard'
   const title = t.app.titles[pageKey]
@@ -162,7 +165,7 @@ export default function AppLayout() {
   useEffect(() => {
     let active = true
     api('/dashboard', { query: { today: localToday() } })
-      .then((d) => active && setMonthTotal(d.thisMonth.totalKg))
+      .then((d) => { if (active) { setMonthTotal(d.thisMonth.totalKg); setGoal(d.goal ?? null) } })
       .catch(() => {})
     return () => { active = false }
   }, [version])
@@ -180,7 +183,7 @@ export default function AppLayout() {
   return (
     <AppDataContext.Provider value={data}>
       <div className="flex min-h-0 flex-wrap items-stretch">
-        <Sidebar monthTotal={monthTotal} onSignOut={signOut} />
+        <Sidebar monthTotal={monthTotal} goal={goal} onSignOut={signOut} />
         <div className="flex min-w-0 flex-[999_1_560px] flex-col">
           <Topbar title={title} user={user} />
           <Outlet />

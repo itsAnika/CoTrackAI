@@ -23,6 +23,7 @@ export default function DashboardPage() {
 
   const legend = CATS.map((c) => ({ label: app.categories[c], color: CAT_BG[c] }))
   const kg = app.units.kg
+  const goal = data?.goal ?? null
 
   let monthDelta = { text: d.noLastMonth, tone: 'muted' }
   if (data?.lastMonth.hasData && data.lastMonth.totalKg > 0) {
@@ -48,7 +49,11 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
         <Stat icon="leaf" label={d.thisMonth} value={data ? num(data.thisMonth.totalKg, lang, 0) : '—'} unit={data ? kg : undefined} delta={data ? monthDelta.text : ' '} deltaTone={monthDelta.tone} />
-        <Stat icon="target" label={d.target} value="—" delta={d.noGoal} />
+        {goal ? (
+          <Stat icon="target" label={d.target} value={num(goal.targetKg, lang, 0)} unit={kg} delta={goal.reductionPct > 0 ? d.targetBelow(num(Math.round(goal.reductionPct), lang, 0)) : ' '} />
+        ) : (
+          <Stat icon="target" label={d.target} value="—" delta={d.noGoal} />
+        )}
         <Stat tone="lav" icon="trend" label={d.forecast} value="—" delta={d.noForecast} deltaTone="lav" />
         <Stat
           tone="cream"
@@ -119,18 +124,35 @@ export default function DashboardPage() {
           </div>
         </Card>
 
-        <Card>
-          <CardHead>
-            <CardTitle>{d.targetCmp}</CardTitle>
-            <Chip tone="sage">{d.noTarget}</Chip>
-          </CardHead>
-          <div className="font-display text-[28px] font-extrabold tabular-nums">—</div>
-          <CardSub className="mb-[10px]">{d.usedNoTarget(num(data?.thisMonth.totalKg ?? 0, lang, 0))}</CardSub>
-          <Bar pct={0} height="h-[10px]" className="" />
-          <BtnLink to={APP_ROUTES.goal} variant="soft" size="sm" className="mt-4">
-            {d.setGoal}
-          </BtnLink>
-        </Card>
+        {goal ? (
+          <Card>
+            <CardHead>
+              <CardTitle>{d.targetCmp}</CardTitle>
+              {goal.status === 'above' && <Chip tone="coral">{d.aboveTarget}</Chip>}
+            </CardHead>
+            <div className="font-display text-[28px] font-extrabold tabular-nums">
+              {goal.percentUsed === null ? '—' : `${num(Math.round(goal.percentUsed), lang, 0)}%`}
+            </div>
+            <CardSub className="mb-[10px]">{d.usedOf(num(goal.usedKg, lang, 0), num(goal.targetKg, lang, 0))}</CardSub>
+            <Bar pct={goal.percentUsed ?? 100} height="h-[10px]" className="" />
+            <BtnLink to={APP_ROUTES.goal} variant="soft" size="sm" className="mt-4">
+              {d.editGoal}
+            </BtnLink>
+          </Card>
+        ) : (
+          <Card>
+            <CardHead>
+              <CardTitle>{d.targetCmp}</CardTitle>
+              <Chip tone="sage">{d.noTarget}</Chip>
+            </CardHead>
+            <div className="font-display text-[28px] font-extrabold tabular-nums">—</div>
+            <CardSub className="mb-[10px]">{d.usedNoTarget(num(data?.thisMonth.totalKg ?? 0, lang, 0))}</CardSub>
+            <Bar pct={0} height="h-[10px]" className="" />
+            <BtnLink to={APP_ROUTES.goal} variant="soft" size="sm" className="mt-4">
+              {d.setGoal}
+            </BtnLink>
+          </Card>
+        )}
       </div>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">

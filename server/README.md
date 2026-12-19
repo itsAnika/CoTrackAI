@@ -39,8 +39,8 @@ Notes:
 | DELETE | `/api/activities/:id` | Delete an activity | Tested with Atlas ✓ |
 | GET | `/api/activities/monthly` | Month-by-month totals (History "Monthly" view) | Tested with Atlas ✓ |
 | POST | `/api/activities/demo` | Replace the user's data with demo data | Tested with Atlas ✓ |
-| GET | `/api/dashboard` | Totals, category breakdown, weekly trend, recent activity | Tested with Atlas ✓ for totals, breakdown, weekly trend and recent activity. Goal, forecast and AI insights are still returned empty (later tasks) |
-| GET/PUT | `/api/goals/current` | Monthly reduction goal | Not started |
+| GET | `/api/dashboard` | Totals, category breakdown, weekly trend, recent activity | Tested with Atlas ✓ for totals, breakdown, weekly trend, recent activity and `goal` (Task 04). Forecast and AI insights are still returned empty (later tasks) |
+| GET/PUT | `/api/goals/current` | This month's reduction goal with progress (see "Monthly goal" below) | Tested with Atlas ✓ |
 | GET | `/api/insights` | Spikes, top contributors, recommendations | Not started |
 | GET | `/api/notifications` | Alerts from spikes, goal progress, top tip | Not started |
 | POST | ML forecast (separate `ml-service/`) | Next-week prediction vs baseline | Not started |
@@ -55,7 +55,7 @@ Every query on user data filters by the signed-in user's id (`req.user._id`).
 | `emission_factors` | `EmissionFactor.js` | Exists |
 | `emission_records` | `EmissionRecord.js` | Exists |
 | `carbon_summaries` | `CarbonSummary.js` | Exists |
-| `monthly_goals` | none | Not started |
+| `monthly_goals` | `MonthlyGoal.js` | Exists |
 | `forecasts` | none | Not started |
 | `anomalies` | none | Not started |
 | `recommendations` | none | Not started |
@@ -72,7 +72,7 @@ At startup the server lists which of the 10 collections exist in Atlas and warns
 - `src/routes/`: the API endpoints
 - `src/services/`: the logic (carbon calculation, activities, dashboard, summaries, factors)
 - `src/utils/`: input validation and HTTP error helpers
-- `scripts/`: database check, factor seeding, the Task 02 factor tools (`task02/`, `round2/`) and the Task 03 real-API check (`task03/apiCheck.js`)
+- `scripts/`: database check, factor seeding, the Task 02 factor tools (`task02/`, `round2/`) the Task 03 real-API check (`task03/apiCheck.js`) and the Task 04 goal check (`task04/goalCheck.js`)
 
 ## Atlas setup and real test (Task 03)
 The team database already exists: an Atlas cluster with the database `coTrackAI` and the 10 collections above. Do not create a second one.
@@ -110,3 +110,23 @@ The test accounts stay in the database (nothing is deleted automatically). They 
 - `apiCheck.js`: 42 passed, 0 failed.
 - Browser test of the real UI with `VITE_USE_MOCK=false`: 38 passed, 0 failed. It covered register, reload, sign out, wrong password, login, profile save and reload, add/edit/delete on Transport, Electricity (kWh and bill) and Food, History daily and monthly, Dashboard numbers, demo data, the second-account check and no browser errors.
 - With the server stopped, the login page shows "The coTrack AI server is not running or cannot be reached."
+
+## Monthly goal (Task 04)
+One goal per user per month, stored in `monthly_goals` (`user`, `month` "YYYY-MM", `goalType`, `goalValue`, `baselineKg`; unique index on `user` + `month`).
+
+- `GET /api/goals/current?today=YYYY-MM-DD` → `{ goal: null }` or `{ goal: {...} }` for the user's current month.
+- `PUT /api/goals/current` with `{ "goalType": "percent", "goalValue": 15 }` or `{ "goalType": "kg_cap", "goalValue": 200 }` sets the goal, or replaces it if the month already has one.
+  - `percent`: 1–100, a cut compared with last month. `baselineKg` is last month's total, saved when the goal is set. Without a last-month total the API answers `400 VALIDATION` with `details: { field: "goalType", rule: "noBaseline" }`; use a kg cap instead.
+  - `kg_cap`: more than 0 (up to 1,000,000) kg CO₂e for the month.
+- The goal object (also returned as `goal` by `/api/dashboard`): `month`, `goalType`, `goalValue`, `baselineKg`, `targetKg`, `usedKg` (this month so far), `percentUsed` (null only when the target is 0 kg and something was logged), `reductionPct` (target vs last month, null without a baseline), `status` (`on_track` / `above`), `updatedAt`.
+- `client/src/api/mock.js` has both endpoints, with the same rules and shape.
+
+Test it with the server running: `node scripts/task04/goalCheck.js`. It creates two `task04.<number>.a/.b@example.com` accounts and checks:
+- the 401 and 403 guards;
+- every validation rule;
+- percent and kg-cap goals with hand-worked numbers;
+- that a second save replaces the month's goal;
+- the Dashboard `goal`, and that progress follows new and deleted activities;
+- that the second account can't see or change the first account's goal.
+
+Result on 19 Dec 2026: 37 passed, 0 failed.

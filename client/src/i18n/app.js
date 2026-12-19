@@ -14,6 +14,7 @@ const en = {
     mainNav: 'Main navigation', signOut: 'Sign out', app: 'App /',
     goalMini: 'This month vs goal',
     goalMiniNone: (kg) => `${kg} kg CO₂e · no goal set`, // (not in design)
+    goalMiniOf: (used, target) => `${used} of ${target} kg CO₂e`,
   },
   titles: {
     dashboard: 'Dashboard', insights: 'AI insights', transport: 'Transport', electricity: 'Electricity', food: 'Food',
@@ -152,6 +153,7 @@ const bn = {
     mainNav: 'প্রধান নেভিগেশন', signOut: 'সাইন আউট', app: 'অ্যাপ /',
     goalMini: 'এই মাস বনাম লক্ষ্য',
     goalMiniNone: (kg) => `${kg} কেজি CO₂e · লক্ষ্য ঠিক করা হয়নি`,
+    goalMiniOf: (used, target) => `${target} কেজির মধ্যে ${used} কেজি CO₂e`,
   },
   titles: {
     dashboard: 'ড্যাশবোর্ড', insights: 'এআই ইনসাইট', transport: 'যাতায়াত', electricity: 'বিদ্যুৎ', food: 'খাবার',
