@@ -1,0 +1,410 @@
+###############################################################################
+# coTrack AI: API tests (Asma, Task 04)
+#
+# How to use:
+#  1. Install the VS Code extension "REST Client" (by Huachao Mao).
+#  2. Start the server: cd server, then npm run dev (it listens on port 5000).
+#  3. Click "Send Request" above any request below. Run them TOP TO BOTTOM:
+#     later requests use the login cookie and the ids saved by earlier ones.
+#  4. Compare the answer with the "Expect" line, and the log in api_test_log.md.
+#
+# REST Client keeps the login cookie automatically (like a browser).
+# Every POST/PUT/DELETE needs the header  X-Requested-With: coTrack  (the CSRF guard).
+# Running the file a second time? Change @emailA and @emailB first
+# (otherwise A-01 and S-01 answer 409 EMAIL_TAKEN, because the users already exist).
+###############################################################################
+
+@baseUrl = http://localhost:5000/api
+@emailA = test.a@example.com
+@emailB = test.b@example.com
+@password = Passw0rd!
+
+########################################  HEALTH
+
+### H-01 Server is up. Expect 200 {"ok": true, "db": "connected"}
+GET {{baseUrl}}/health
+
+########################################  AUTH
+
+### A-01 Register user A. Expect 201 + user
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "name": "Test User A", "email": "{{emailA}}", "password": "{{password}}" }
+
+### A-02 WRONG: same email again. Expect 409 EMAIL_TAKEN
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "name": "Again", "email": "{{emailA}}", "password": "x" }
+
+### A-03 WRONG: bad email. Expect 400 VALIDATION (field email)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "name": "Bad Email", "email": "not-an-email", "password": "x" }
+
+### A-04 WRONG: name too short (1 letter). Expect 400 VALIDATION (field name)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "name": "A", "email": "short@example.com", "password": "x" }
+
+### A-05 WRONG: empty password. Expect 400 VALIDATION (field password)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "name": "No Pass", "email": "nopass@example.com", "password": "" }
+
+### A-06 Login as user A. Expect 200 + user (sets the login cookie)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "email": "{{emailA}}", "password": "{{password}}" }
+
+### A-07 WRONG: bad password. Expect 401 INVALID_CREDENTIALS
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "email": "{{emailA}}", "password": "wrong-password" }
+
+### A-08 WRONG: unknown email. Expect 401 INVALID_CREDENTIALS (same answer, so attackers can't tell which emails exist)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "email": "nobody@example.com", "password": "whatever" }
+
+### A-09 Who am I? Expect 200 + user A
+GET {{baseUrl}}/auth/me
+
+### A-10 WRONG: POST without the X-Requested-With header. Expect 403 FORBIDDEN
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "{{emailA}}", "password": "{{password}}" }
+
+########################################  PROFILE
+
+### P-01 Read profile. Expect 200 + user
+GET {{baseUrl}}/profile
+
+### P-02 Save profile. Expect 200, division "dhaka", householdSize 4
+PUT {{baseUrl}}/profile
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "name": "Test User A", "email": "{{emailA}}", "division": "dhaka", "householdSize": 4, "transportModes": ["bus", "rickshaw"] }
+
+### P-03 WRONG: household size 0. Expect 400 VALIDATION (field householdSize)
+PUT {{baseUrl}}/profile
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "name": "Test User A", "email": "{{emailA}}", "householdSize": 0 }
+
+### P-04 WRONG: division that doesn't exist. Expect 400 VALIDATION (field division)
+PUT {{baseUrl}}/profile
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "name": "Test User A", "email": "{{emailA}}", "division": "london" }
+
+### P-05 WRONG: unknown transport mode. Expect 400 VALIDATION (field transportModes)
+PUT {{baseUrl}}/profile
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "name": "Test User A", "email": "{{emailA}}", "transportModes": ["plane"] }
+
+########################################  EMISSION FACTORS
+
+### F-01 Factor library. Expect 200 + 13 factors
+GET {{baseUrl}}/factors
+
+########################################  ACTIVITIES (with the carbon formula)
+
+### AC-01 Bus 12 km x 2 trips. Expect 201, emissionKg 0.3639 (24 km x 0.015161)
+# @name addBus
+POST {{baseUrl}}/activities
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "transport", "type": "bus", "date": "{{$localDatetime 'YYYY-MM-DD'}}", "quantity": 12, "trips": 2, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### AC-02 Electricity 50 kWh. Expect 201, emissionKg 31 (50 x 0.62)
+# @name addElectricity
+POST {{baseUrl}}/activities
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "electricity", "date": "{{$localDatetime 'YYYY-MM-DD'}}", "quantity": 50, "electricity": { "inputMode": "kwh" }, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### AC-03 Electricity from a bill: 500 taka at 8 taka/kWh. Expect 201, quantity 62.5, emissionKg 38.75
+POST {{baseUrl}}/activities
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "electricity", "date": "{{$localDatetime 'YYYY-MM-DD'}}", "electricity": { "inputMode": "bill", "billAmount": 500, "ratePerKwh": 8 }, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### AC-04 One beef meal. Expect 201, emissionKg 8.4384
+POST {{baseUrl}}/activities
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "food", "type": "beef", "date": "{{$localDatetime 'YYYY-MM-DD'}}", "quantity": 1, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### AC-05 Rickshaw 3 km. Expect 201, emissionKg 0 (a pedal rickshaw burns no fuel)
+POST {{baseUrl}}/activities
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "transport", "type": "rickshaw", "date": "{{$localDatetime 'YYYY-MM-DD'}}", "quantity": 3, "trips": 1, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### AC-06 WRONG: future date (5 days ahead). Expect 400 VALIDATION (rule future)
+POST {{baseUrl}}/activities
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "transport", "type": "bus", "date": "{{$localDatetime 'YYYY-MM-DD' 5 d}}", "quantity": 5, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### AC-07 WRONG: negative distance. Expect 400 VALIDATION (field quantity)
+POST {{baseUrl}}/activities
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "transport", "type": "bus", "date": "{{$localDatetime 'YYYY-MM-DD'}}", "quantity": -5, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### AC-08 WRONG: zero meals. Expect 400 VALIDATION (field quantity)
+POST {{baseUrl}}/activities
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "food", "type": "veg", "date": "{{$localDatetime 'YYYY-MM-DD'}}", "quantity": 0, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### AC-09 WRONG: unknown travel mode "plane". Expect 400 VALIDATION (field type)
+POST {{baseUrl}}/activities
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "transport", "type": "plane", "date": "{{$localDatetime 'YYYY-MM-DD'}}", "quantity": 5, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### AC-10 WRONG: 21 trips (max 20). Expect 400 VALIDATION (field trips)
+POST {{baseUrl}}/activities
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "transport", "type": "bus", "date": "{{$localDatetime 'YYYY-MM-DD'}}", "quantity": 5, "trips": 21, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### AC-11 WRONG: 11 meals in one entry (max 10). Expect 400 VALIDATION (field quantity)
+POST {{baseUrl}}/activities
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "food", "type": "veg", "date": "{{$localDatetime 'YYYY-MM-DD'}}", "quantity": 11, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### AC-12 WRONG: impossible date 30 February. Expect 400 VALIDATION (rule date)
+POST {{baseUrl}}/activities
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "food", "type": "veg", "date": "2026-02-30", "quantity": 1, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### AC-13 WRONG: broken JSON. Expect 400 INVALID_JSON
+POST {{baseUrl}}/activities
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "food",
+
+### AC-14 List activities. Expect 200, total 5
+GET {{baseUrl}}/activities
+
+### AC-15 Only food. Expect 200, total 1
+GET {{baseUrl}}/activities?category=food
+
+### AC-16 WRONG: unknown category filter. Expect 400 VALIDATION (field category)
+GET {{baseUrl}}/activities?category=plane
+
+### AC-17 Read the bus trip from AC-01. Expect 200 + that activity
+GET {{baseUrl}}/activities/{{addBus.response.body.$.activity.id}}
+
+### AC-18 Edit the bus trip to 20 km x 2. Expect 200, emissionKg 0.6064 (40 x 0.015161), recalculated
+PUT {{baseUrl}}/activities/{{addBus.response.body.$.activity.id}}
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "transport", "type": "bus", "date": "{{$localDatetime 'YYYY-MM-DD'}}", "quantity": 20, "trips": 2, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### AC-19 WRONG: change the bus trip into a meal. Expect 400 VALIDATION (rule immutable)
+PUT {{baseUrl}}/activities/{{addBus.response.body.$.activity.id}}
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "food", "type": "veg", "date": "{{$localDatetime 'YYYY-MM-DD'}}", "quantity": 1, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### AC-20 Monthly totals. Expect 200 + items
+GET {{baseUrl}}/activities/monthly
+
+### AC-21 WRONG: id that isn't an id. Expect 404 ACTIVITY_NOT_FOUND
+GET {{baseUrl}}/activities/not-an-id
+
+########################################  SECURITY: user B must not touch user A's data
+
+### S-01 Register user B (the cookie now belongs to B). Expect 201
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "name": "Test User B", "email": "{{emailB}}", "password": "{{password}}" }
+
+### S-02 WRONG: B reads A's electricity entry. Expect 404 ACTIVITY_NOT_FOUND
+GET {{baseUrl}}/activities/{{addElectricity.response.body.$.activity.id}}
+
+### S-03 WRONG: B edits A's entry. Expect 404 ACTIVITY_NOT_FOUND
+PUT {{baseUrl}}/activities/{{addElectricity.response.body.$.activity.id}}
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "category": "electricity", "date": "{{$localDatetime 'YYYY-MM-DD'}}", "quantity": 1, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### S-04 WRONG: B deletes A's entry. Expect 404 ACTIVITY_NOT_FOUND
+DELETE {{baseUrl}}/activities/{{addElectricity.response.body.$.activity.id}}
+X-Requested-With: coTrack
+
+### S-05 B's own list. Expect 200, total 0 (none of A's entries)
+GET {{baseUrl}}/activities
+
+### Log back in as A before the next tests
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "email": "{{emailA}}", "password": "{{password}}" }
+
+### AC-22 A deletes the electricity entry. Expect 200 {"ok": true}
+DELETE {{baseUrl}}/activities/{{addElectricity.response.body.$.activity.id}}
+X-Requested-With: coTrack
+
+### AC-23 Read it again. Expect 404 ACTIVITY_NOT_FOUND (it is gone)
+GET {{baseUrl}}/activities/{{addElectricity.response.body.$.activity.id}}
+
+########################################  DASHBOARD
+
+### D-01 Dashboard. Expect 200 + thisMonth, lastMonth, weekly (8 weeks), recent, goal
+GET {{baseUrl}}/dashboard?today={{$localDatetime 'YYYY-MM-DD'}}
+
+########################################  MONTHLY GOAL
+
+### G-01 No goal yet. Expect 200 {"goal": null}
+GET {{baseUrl}}/goals/current?today={{$localDatetime 'YYYY-MM-DD'}}
+
+### G-02 WRONG: % goal with nothing logged last month. Expect 400 VALIDATION (rule noBaseline)
+PUT {{baseUrl}}/goals/current
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "goalType": "percent", "goalValue": 15, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### G-03 kg limit of 200. Expect 200, targetKg 200
+PUT {{baseUrl}}/goals/current
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "goalType": "kg_cap", "goalValue": 200, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### G-04 WRONG: kg limit 0. Expect 400 VALIDATION (field goalValue)
+PUT {{baseUrl}}/goals/current
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "goalType": "kg_cap", "goalValue": 0, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### G-05 WRONG: 150% cut. Expect 400 VALIDATION (field goalValue)
+PUT {{baseUrl}}/goals/current
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "goalType": "percent", "goalValue": 150, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### G-06 WRONG: unknown goal type. Expect 400 VALIDATION (field goalType)
+PUT {{baseUrl}}/goals/current
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "goalType": "weekly", "goalValue": 10, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### G-07 Restore demo data (8 weeks of sample entries, so last month has a total). Expect 200 + count
+POST {{baseUrl}}/activities/demo
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### G-08 Now a 20% cut works. Expect 200, reductionPct 20
+PUT {{baseUrl}}/goals/current
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "goalType": "percent", "goalValue": 20, "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+########################################  SESSIONS
+
+### S-06 WRONG: no login cookie. Expect 401 UNAUTHORIZED
+# @no-cookie-jar
+GET {{baseUrl}}/profile
+
+### S-07 WRONG: fake login token. Expect 401 SESSION_EXPIRED
+# @no-cookie-jar
+GET {{baseUrl}}/profile
+Cookie: cotrack_session=not.a.real.token
+
+### S-08 Log out. Expect 200 {"ok": true}
+POST {{baseUrl}}/auth/logout
+X-Requested-With: coTrack
+
+### S-09 After logout. Expect 401 UNAUTHORIZED
+GET {{baseUrl}}/profile
+
+########################################  OTHER
+
+### X-01 WRONG: a path that doesn't exist. Expect 404 NOT_FOUND
+GET {{baseUrl}}/does-not-exist
+
+### A-11 WRONG: "who am I" while logged out. Expect 401 UNAUTHORIZED
+GET {{baseUrl}}/auth/me
+
+### F-02 WRONG: factor library while logged out. Expect 401 UNAUTHORIZED
+GET {{baseUrl}}/factors
+
+### G-09 WRONG: goal while logged out. Expect 401 UNAUTHORIZED
+GET {{baseUrl}}/goals/current
+
+### A-12 Log in as A again for the last tests. Expect 200
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+X-Requested-With: coTrack
+
+{ "email": "{{emailA}}", "password": "{{password}}" }
+
+### AC-24 WRONG: unknown category in the monthly view. Expect 400 VALIDATION (field category)
+GET {{baseUrl}}/activities/monthly?category=plane
+
+### AC-25 WRONG: restore demo data without the X-Requested-With header. Expect 403 FORBIDDEN
+POST {{baseUrl}}/activities/demo
+Content-Type: application/json
+
+{ "today": "{{$localDatetime 'YYYY-MM-DD'}}" }
+
+### D-02 WRONG: impossible "today" (month 13). Expect 400 VALIDATION (field today)
+GET {{baseUrl}}/dashboard?today=2026-13-45
+
+### S-10 WRONG: log out without the X-Requested-With header. Expect 403 FORBIDDEN
+POST {{baseUrl}}/auth/logout
