@@ -14,13 +14,13 @@ const RETRY_MS = 15000
 function explain(err) {
   const msg = `${err?.codeName || ''} ${err?.message || ''}`
   if (/bad auth|authentication failed|AuthenticationFailed/i.test(msg)) {
-    return 'Atlas rejected the username/password in MONGODB_URI (backend/.env). Use the Database Access user and URL-encode special characters in the password.'
+    return 'Atlas rejected the username/password in MONGODB_URI (server/.env). Use the Database Access user and URL-encode special characters in the password.'
   }
   if (/whitelist|IP address|ServerSelection/i.test(msg)) {
     return 'Could not reach the Atlas cluster. Check Atlas → Network Access allows this computer\'s IP, and that the cluster host in MONGODB_URI is correct.'
   }
   if (/ENOTFOUND|querySrv/i.test(msg)) return 'The cluster host in MONGODB_URI could not be resolved — check it is copied correctly.'
-  return 'Check MONGODB_URI in backend/.env.'
+  return 'Check MONGODB_URI in server/.env.'
 }
 
 async function onConnected() {
