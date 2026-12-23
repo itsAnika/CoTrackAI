@@ -1,0 +1,3 @@
+# The trained model is rebuilt by `python train.py` (locally and during the Render build); it is not committed.
+model/
+.pytest_cache/
