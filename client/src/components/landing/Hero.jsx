@@ -1,6 +1,7 @@
 import { getArt } from '../../assets/illustrations'
 import { usePreferences } from '../../context/PreferencesContext'
 import { ROUTES } from '../../routes'
+import { USE_MOCK } from '../../api/client'
 import { Button, Container, Eyebrow, Icon, InlineSvg } from '../ui'
 
 function FloatCard({ className, iconClass, icon, label, value }) {
@@ -40,8 +41,9 @@ export default function Hero() {
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </Icon>
             </Button>
-            <Button href={ROUTES.dashboard} variant="soft" size="lg">
-              {h.demo}
+            {/* Sample data: open the demo. Real server: the demo needs an account, so offer Sign in. */}
+            <Button href={USE_MOCK ? ROUTES.dashboard : ROUTES.login} variant="soft" size="lg">
+              {USE_MOCK ? h.demo : t.header.signIn}
             </Button>
           </div>
 

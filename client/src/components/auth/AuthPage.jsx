@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { getArt } from '../../assets/illustrations'
+import { USE_MOCK } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { APP_ROUTES } from '../app/appRoutes'
@@ -156,9 +157,16 @@ export default function AuthPage({ mode }) {
               {busy ? t.app.common.loading : isRegister ? a.createAccount : a.signIn}
             </button>
             <div className="my-[6px] flex items-center gap-3 text-[13px] text-muted">{a.or}</div>
-            <Button href={ROUTES.dashboard} variant="soft" size="lg" className="w-full">
-              {a.demo}
-            </Button>
+            {/* Sample data: open the demo. Real server: the demo needs an account, so offer the other form instead. */}
+            {USE_MOCK ? (
+              <Button href={ROUTES.dashboard} variant="soft" size="lg" className="w-full">
+                {a.demo}
+              </Button>
+            ) : (
+              <Button href={isRegister ? ROUTES.login : ROUTES.register} variant="soft" size="lg" className="w-full">
+                {isRegister ? a.tabSignIn : a.tabSignUp}
+              </Button>
+            )}
           </div>
 
           <p className="m-0 mt-[18px] text-[13px] text-muted">{a.security}</p>
