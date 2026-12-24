@@ -134,7 +134,9 @@ function dashboard(db, today) {
     topCategory: top ? { category: top, share: thisMonth.byCategory[top] / thisMonth.totalKg } : null,
     weekly,
     recent: [...list].sort(newestFirst).slice(0, 5),
-    goal: currentGoal(db, today), forecast: null,
+    goal: currentGoal(db, today),
+    // Task 06: next week's forecast and the AI insights preview
+    ...(() => { const ins = insights(db, today); return { forecast: ins.forecast, insights: insightsPreview(ins) } })(),
   }
 }
 
@@ -183,6 +185,145 @@ function monthly(list) {
     g.count += 1
   })
   return Object.values(groups).sort((a, b) => b.month.localeCompare(a.month) || a.category.localeCompare(b.category))
+}
+
+/* ---------- AI insights + notifications (same rules and shapes as server/src/services/insights.js) ---------- */
+// Rolling 7-day weeks ending today, from the first entry (max 104 weeks); empty weeks count as 0 kg.
+function weeklyTotals(list, today) {
+  const used = list.map((a) => ({ a, w: Math.floor(daysBetween(a.date, today) / 7) })).filter((x) => x.w >= 0 && x.w < 104 && x.a.emissionKg > 0)
+  if (!used.length) return []
+  const n = Math.max(...used.map((x) => x.w)) + 1
+  const t = parseDay(today)
+  const weeks = Array.from({ length: n }, (_, i) => {
+    const end = new Date(t.getTime() - (n - 1 - i) * 7 * DAY)
+    return { weekStart: localDay(new Date(end.getTime() - 6 * DAY)), weekEnd: localDay(end), transport: 0, electricity: 0, food: 0, totalKg: 0 }
+  })
+  used.forEach(({ a, w }) => { weeks[n - 1 - w][a.category] += a.emissionKg })
+  weeks.forEach((w) => { CATS.forEach((c) => { w[c] = round(w[c]) }); w.totalKg = round(w.transport + w.electricity + w.food) })
+  return weeks
+}
+
+const CAT_NAME = { transport: 'Transport', electricity: 'Electricity', food: 'Food' }
+const PHRASE = { walk: 'walking', cycle: 'cycling', rickshaw: 'rickshaw trips', cng: 'CNG auto-rickshaw trips', bus: 'bus trips', metro: 'metro trips', motorbike: 'motorbike trips', car: 'car trips', beef: 'beef meals', chicken: 'chicken meals', fish: 'fish meals', veg: 'vegetable meals' }
+const kg1 = (n) => (Math.round(n * 10) / 10).toFixed(1)
+
+// Spike: the latest week is above mean + 2 × std of the previous weeks, with at least 4 previous weeks.
+function detectSpikes(weeks, main) {
+  if (weeks.length < 5) return []
+  const latest = weeks[weeks.length - 1]
+  const history = weeks.slice(0, -1)
+  const out = []
+  CATS.forEach((c) => {
+    const vals = history.map((w) => w[c])
+    const mean = vals.reduce((s, v) => s + v, 0) / vals.length
+    const std = Math.sqrt(vals.reduce((s, v) => s + (v - mean) ** 2, 0) / vals.length)
+    const obs = latest[c]
+    if (!(obs > 0) || obs <= mean + 2 * std + 1e-9) return
+    const from = main[c] && c !== 'electricity' && PHRASE[main[c]] ? `, mostly from ${PHRASE[main[c]]}` : ''
+    out.push({
+      id: `anomaly:${c}:${latest.weekStart}`, category: c, weekStart: latest.weekStart, weekEnd: latest.weekEnd,
+      observedKg: round(obs, 2), expectedKg: round(mean, 2), stdKg: round(std, 2), thresholdKg: round(mean + 2 * std, 2),
+      changePct: mean > 0 ? Math.round(((obs - mean) / mean) * 100) : null, weeksOfHistory: history.length, mainActivity: main[c] || null,
+      explanation: mean > 0
+        ? `${CAT_NAME[c]} was ${kg1(obs)} kg CO2e this week vs your usual ${kg1(mean)} kg (${(Math.round((obs / mean) * 10) / 10).toFixed(1)}× your weekly average)${from}.`
+        : `${CAT_NAME[c]} was ${kg1(obs)} kg CO2e this week, after none in your previous ${history.length} weeks${from}.`,
+      detectedAt: new Date().toISOString(),
+    })
+  })
+  return out.sort((a, b) => b.observedKg - b.thresholdKg - (a.observedKg - a.thresholdKg))
+}
+
+// Tips: saving = quantity (last 30 days) × (old − new factor), one per activity, ranked by saving.
+const ALTERNATIVES = { car: ['bus', 'metro'], cng: ['bus', 'metro'], motorbike: ['bus'], beef: ['chicken', 'fish', 'veg'], fish: ['chicken', 'veg'], chicken: ['veg'] }
+const FROM_NAME = { car: 'a car', cng: 'a CNG auto-rickshaw', motorbike: 'a motorbike' }
+const BY_NAME = { car: 'car', cng: 'CNG auto-rickshaw', motorbike: 'motorbike', bus: 'bus', metro: 'metro rail' }
+const TO_NAME = { bus: 'the bus', metro: 'the metro rail' }
+const MEAL_NAME = { beef: 'beef', chicken: 'chicken', fish: 'fish', veg: 'vegetable or lentil' }
+
+function recommendations(list, today) {
+  const amounts = {}
+  list.filter((a) => { const d = daysBetween(a.date, today); return d >= 0 && d < 30 }).forEach((a) => {
+    const k = `${a.category}.${a.type}`
+    amounts[k] = (amounts[k] || 0) + a.quantity * (a.category === 'transport' ? a.trips || 1 : 1)
+  })
+  const tips = []
+  Object.entries(amounts).forEach(([k, quantity]) => {
+    const [category, from] = k.split('.')
+    const old = factorFor(category, from)
+    let best = null
+    ;(ALTERNATIVES[from] || []).forEach((to) => {
+      const alt = factorFor(category, to)
+      if (alt && alt.value < old.value && (!best || quantity * (old.value - alt.value) > best.saving)) best = { to, alt, saving: quantity * (old.value - alt.value) }
+    })
+    if (!best || round(best.saving, 2) <= 0) return
+    const q = round(quantity, 2)
+    const s = round(best.saving, 2)
+    const text = category === 'transport'
+      ? { title: `Take ${TO_NAME[best.to]} instead of ${FROM_NAME[from]}`, detail: `You travelled ${kg1(q)} km by ${BY_NAME[from]} in the last 30 days; by ${BY_NAME[best.to]} that would emit about ${kg1(s)} kg CO2e less.` }
+      : { title: `Swap ${MEAL_NAME[from]} meals for ${MEAL_NAME[best.to]} meals`, detail: `You had ${kg1(q)} ${MEAL_NAME[from]} meals in the last 30 days; ${MEAL_NAME[best.to]} meals instead would save about ${kg1(s)} kg CO2e.` }
+    const key = `${k}>${category}.${best.to}`
+    tips.push({ id: `rec:${key}`, key, ...text, category, fromActivity: from, toActivity: best.to, quantity: q, unit: old.unit, oldFactor: old.value, newFactor: best.alt.value, estSavingKg: s, status: 'open' })
+  })
+  return tips.sort((a, b) => b.estSavingKg - a.estSavingKg || a.key.localeCompare(b.key)).map((t, i) => ({ ...t, rank: i + 1 }))
+}
+
+function insights(db, today) {
+  const list = db.activities
+  const weeks = weeklyTotals(list, today)
+  const main = {}
+  const latest = {}
+  list.filter((a) => { const d = daysBetween(a.date, today); return d >= 0 && d < 7 }).forEach((a) => { latest[`${a.category}.${a.type}`] = (latest[`${a.category}.${a.type}`] || 0) + a.emissionKg })
+  Object.entries(latest).sort((a, b) => b[1] - a[1]).forEach(([k]) => { const [c, t] = k.split('.'); main[c] ||= t })
+  const month = {}
+  list.filter((a) => a.date.startsWith(today.slice(0, 7)) && a.date <= today).forEach((a) => { const k = `${a.category}.${a.type}`; month[k] = (month[k] || 0) + a.emissionKg })
+  const monthTotal = Object.values(month).reduce((s, v) => s + v, 0)
+  const recs = recommendations(list, today)
+  const last = weeks[weeks.length - 1]
+  const t = parseDay(today)
+  // The mock has no ML model: its forecast is the baseline (last week's total).
+  const forecast = last
+    ? {
+        id: `forecast:${localDay(new Date(t.getTime() + DAY))}`, targetWeekStart: localDay(new Date(t.getTime() + DAY)), targetWeekEnd: localDay(new Date(t.getTime() + 7 * DAY)),
+        predictedKg: round(last.totalKg, 2), baselineKg: round(last.totalKg, 2), modelVersion: 'mock-last-week', source: 'baseline', fallback: false, reason: null,
+        weeksUsed: weeks.length, updatedAt: new Date().toISOString(),
+      }
+    : null
+  return {
+    today, weeksOfData: weeks.length, enoughData: { forecast: weeks.length >= 4, anomalies: weeks.length >= 5 },
+    forecast,
+    anomalies: detectSpikes(weeks, main),
+    topContributors: {
+      month: today.slice(0, 7), totalKg: round(monthTotal, 2),
+      items: Object.entries(month).filter(([, kg]) => kg > 0).sort((a, b) => b[1] - a[1]).slice(0, 3)
+        .map(([k, kg]) => ({ category: k.split('.')[0], activity: k.split('.')[1], kg: round(kg, 2), percent: round((kg / monthTotal) * 100, 1) })),
+    },
+    recommendations: recs,
+    recommendationStats: { open: recs.length, completed: 0, savedKg: 0 },
+    weekly: weeks.slice(-8),
+  }
+}
+
+const insightsPreview = (ins) => ({
+  weeksOfData: ins.weeksOfData, anomalyCount: ins.anomalies.length, latestAnomaly: ins.anomalies[0] ?? null,
+  topContributor: ins.topContributors.items[0] ?? null, topTip: ins.recommendations[0] ?? null,
+})
+
+function notifications(db, today) {
+  const ins = insights(db, today)
+  const goal = currentGoal(db, today)
+  const items = ins.anomalies.map((a) => ({ id: `anomaly:${a.category}:${a.weekStart}`, type: 'anomaly', category: a.category, title: `${CAT_NAME[a.category]} spike this week`, text: a.explanation, date: a.weekEnd, anomalyId: a.id }))
+  if (goal && (goal.status === 'above' || goal.percentUsed >= 80)) {
+    const exceeded = goal.status === 'above'
+    items.push({
+      id: `goal:${goal.month}:${exceeded ? 'exceeded' : '80'}`, type: 'goal', level: exceeded ? 'exceeded' : 'warning',
+      title: exceeded ? 'Monthly goal exceeded' : "You've used 80% of your monthly goal",
+      text: `You've used ${kg1(goal.usedKg)} kg of your ${kg1(goal.targetKg)} kg target this month${goal.percentUsed === null ? '' : ` (${Math.round(goal.percentUsed)}%)`}.`,
+      date: today, percentUsed: goal.percentUsed,
+    })
+  }
+  const tip = ins.recommendations[0]
+  if (tip) items.push({ id: `tip:${tip.key}`, type: 'tip', category: tip.category, title: `Top tip: ${tip.title}`, text: tip.detail, date: today, recommendationId: tip.id, estSavingKg: tip.estSavingKg })
+  return { notifications: items, count: items.length }
 }
 
 /* ---------- writing activities (with the same checks the API makes) ---------- */
@@ -237,6 +378,8 @@ export async function mockApi(path, { method = 'GET', body, query = {} } = {}) {
 
   if (path === '/auth/me') return { user: db.user }
   if (path === '/dashboard') return dashboard(db, today)
+  if (path === '/insights') return insights(db, today)
+  if (path === '/notifications') return notifications(db, today)
   if (path === '/factors') return { factors: FACTORS }
   if (path === '/goals/current') {
     if (method === 'PUT') {
@@ -300,6 +443,6 @@ export async function mockApi(path, { method = 'GET', body, query = {} } = {}) {
     }
   }
 
-  // Endpoints for features that aren't built yet (forecast, report …).
+  // Endpoints for features that aren't built yet (simulator, report …).
   throw fail(503, 'SERVER_UNREACHABLE')
 }

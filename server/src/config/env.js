@@ -30,6 +30,10 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   // Allowed browser origin for CORS-free dev proxy / production frontend
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  // Task 06: the ML forecast service (ml-service/). Empty = no ML service, the forecast uses the baseline.
+  mlServiceUrl: (process.env.ML_SERVICE_URL || '').trim().replace(/\/+$/, ''),
+  // How long to wait for the ML service before falling back to the baseline (a sleeping Render service is slow to wake).
+  mlTimeoutMs: Number(process.env.ML_TIMEOUT_MS) || 8000,
 }
 
 if (env.jwtSecret.length < 32) {

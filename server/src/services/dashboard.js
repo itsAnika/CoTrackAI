@@ -6,6 +6,7 @@ import { round } from './calculation.js'
 import { monthKey } from './summary.js'
 import { toPublicActivity } from './activities.js'
 import { getCurrentGoal } from './goals.js'
+import { buildInsights, insightsPreview } from './insights.js'
 
 const DAY = 86400000
 const CATS = ['transport', 'electricity', 'food']
@@ -71,8 +72,20 @@ export async function buildDashboard(userId, today) {
     topCategory: top ? { category: top, share: total ? byCategory[top] / total : 0 } : null,
     weekly: weeks,
     recent: recent.map(toPublicActivity),
-    // Task 04: this month's goal (target, used, % used) or null. Forecast and AI insights come later.
+    // Task 04: this month's goal (target, used, % used) or null.
     goal,
-    forecast: null,
+    // Task 06: next week's forecast and a short AI insights preview (null when there is no data or they fail).
+    ...(await dashboardInsights(userId, today)),
+  }
+}
+
+/* Task 06: the forecast and insights preview for the dashboard. If they fail, the dashboard still answers. */
+async function dashboardInsights(userId, today) {
+  try {
+    const insights = await buildInsights(userId, today)
+    return { forecast: insights.forecast, insights: insightsPreview(insights) }
+  } catch (err) {
+    console.error('[insights] dashboard preview failed:', err.message)
+    return { forecast: null, insights: null }
   }
 }

@@ -39,11 +39,11 @@ Notes:
 | DELETE | `/api/activities/:id` | Delete an activity | Tested with Atlas ✓ |
 | GET | `/api/activities/monthly` | Month-by-month totals (History "Monthly" view) | Tested with Atlas ✓ |
 | POST | `/api/activities/demo` | Replace the user's data with demo data | Tested with Atlas ✓ |
-| GET | `/api/dashboard` | Totals, category breakdown, weekly trend, recent activity | Tested with Atlas ✓ for totals, breakdown, weekly trend, recent activity and `goal` (Task 04). Forecast and AI insights are still returned empty (later tasks) |
+| GET | `/api/dashboard` | Totals, category breakdown, weekly trend, recent activity | Tested with Atlas ✓ for totals, breakdown, weekly trend, recent activity and `goal` (Task 04). `forecast` and the `insights` preview (Task 06): tested on a local test database |
 | GET/PUT | `/api/goals/current` | This month's reduction goal with progress (see "Monthly goal" below) | Tested with Atlas ✓ |
-| GET | `/api/insights` | Spikes, top contributors, recommendations | Not started |
-| GET | `/api/notifications` | Alerts from spikes, goal progress, top tip | Not started |
-| POST | ML forecast (separate `ml-service/`) | Next-week prediction vs baseline | Not started |
+| GET | `/api/insights` | Forecast + baseline, spikes, top 3 contributors, ranked recommendations (see "AI insights" below) | Tested on a local test database with the ML service ✓; not yet run against Atlas |
+| GET | `/api/notifications` | Alerts built on the fly from spikes, goal ≥ 80% / exceeded, the #1 tip | Tested on a local test database ✓; not yet run against Atlas |
+| POST | ML forecast (separate `ml-service/`) | Next-week prediction vs baseline | Built in Task 05; the server calls it through `src/services/mlClient.js` (Task 06) |
 
 Every query on user data filters by the signed-in user's id (`req.user._id`).
 
@@ -56,9 +56,9 @@ Every query on user data filters by the signed-in user's id (`req.user._id`).
 | `emission_records` | `EmissionRecord.js` | Exists |
 | `carbon_summaries` | `CarbonSummary.js` | Exists |
 | `monthly_goals` | `MonthlyGoal.js` | Exists |
-| `forecasts` | none | Not started |
-| `anomalies` | none | Not started |
-| `recommendations` | none | Not started |
+| `forecasts` | `Forecast.js` | Exists (Task 06) |
+| `anomalies` | `Anomaly.js` | Exists (Task 06) |
+| `recommendations` | `Recommendation.js` | Exists (Task 06) |
 | `simulation_runs` | none | Not started |
 
 At startup the server lists which of the 10 collections exist in Atlas and warns about missing ones.
@@ -130,3 +130,24 @@ Test it with the server running: `node scripts/task04/goalCheck.js`. It creates 
 - that the second account can't see or change the first account's goal.
 
 Result on 19 Dec 2026: 37 passed, 0 failed.
+
+## AI insights and notifications (Task 06)
+Everything is worked out from the signed-in user's own `emission_records`. **Weeks** are rolling 7-day weeks that end today (the same buckets as the dashboard's weekly chart), from the user's first entry (at most 104 weeks); a week with nothing logged counts as 0 kg.
+
+- `GET /api/insights?today=YYYY-MM-DD` returns, in one response:
+  - `forecast`: next week's total from the ML service (`ml-service/`, Task 05) — `predictedKg`, `baselineKg` (last week's total), `modelVersion`, `source` (`model`, `baseline` = fewer than 4 weeks, or `fallback`), `fallback` and `reason`. `null` when the user has no data.
+  - `anomalies`: spikes. A category's latest week is a spike when it is **above the user's mean + 2 × standard deviation** of the previous weeks, with **at least 4 previous weeks**. Each has `observedKg`, `expectedKg` (the mean), `stdKg`, `thresholdKg`, `changePct`, `mainActivity` and a one-sentence `explanation`.
+  - `topContributors`: the top 3 activities this month with their kg and `percent` of the month's total.
+  - `recommendations`: lower-emission alternatives, `estSavingKg = quantity × (old factor − new factor)` with the user's quantity of the last 30 days, ranked by saving (`rank` 1 = biggest). One tip per activity (its biggest saving). Alternatives: car or CNG → bus or metro, motorbike → bus, beef → chicken, fish or vegetable meals, fish → chicken or vegetable meals, chicken → vegetable meals. Electricity has one grid factor, so there is no lower-factor alternative for it. Plus `recommendationStats` (`open`, `completed`, `savedKg`).
+  - `weeksOfData`, `enoughData` (`forecast`: 4 weeks, `anomalies`: 5 weeks) and `weekly` (the last 8 weeks, for charts).
+- `GET /api/notifications?today=YYYY-MM-DD` → `{ notifications, count }`, built on the fly (no extra table): one per spike (`type: "anomaly"`), the monthly goal at ≥ 80% (`type: "goal"`, `level: "warning"`) or exceeded (`level: "exceeded"`), and the #1 tip (`type: "tip"`).
+- `GET /api/dashboard` now also fills `forecast` (the same object) and `insights` (`weeksOfData`, `anomalyCount`, `latestAnomaly`, `topContributor`, `topTip`). If the insights fail, the dashboard still answers with `forecast: null, insights: null`.
+- Results are saved per user: `forecasts` (one per user per target week; reused while the weekly totals don't change), `anomalies` (a history log, one document per spike) and `recommendations` (one per user per tip; completed tips keep their status for `PATCH /api/recommendations/:id`, Anika's Task 08).
+- **The ML service** is called by `src/services/mlClient.js` at `ML_SERVICE_URL/forecast` (set it in `server/.env`, e.g. `http://localhost:8000`), with a timeout (`ML_TIMEOUT_MS`, default 8000). If it is not set, asleep or failing, the forecast is the baseline (last week) with `fallback: true` and a `reason` (`ML_NOT_CONFIGURED`, `ML_TIMEOUT`, `ML_ERROR`) instead of an error.
+- `client/src/api/mock.js` answers `/insights`, `/notifications` and the dashboard fields with the same rules and shapes, worked out from the mock's sample activities. The mock has no ML model, so its forecast is the baseline (`source: "baseline"`, `modelVersion: "mock-last-week"`).
+
+Tests:
+- `node scripts/task06/rulesCheck.js` (no server or database): the weekly totals, the spike rule and its explanation, the savings and ranking, and the ML client's fallback (not configured, timeout, error, bad answer).
+- `node scripts/task06/insightsCheck.js [--ml http://localhost:8000]` with the server running: creates two `task06.<number>.spike/.steady@example.com` accounts. The spike account logs 7 weeks of steady activity plus a 200 km car trip today; the steady account logs the same amounts every week. It checks the alert and its numbers against a hand calculation, the ranked tips, the top contributors, the forecast (and that it equals the ML service's own answer), the dashboard fields, the goal notifications, that the steady account gets no spike, tip or notification, that neither account sees the other's data, and that deleting the car trip removes the spike.
+
+Results on 25 Dec 2026, on a local test database: `rulesCheck` 33 passed; `insightsCheck` 46 passed with the ML service, and 45 passed (no direct ML comparison) with the ML service asleep (timeout), unreachable and not configured; 0 failed. Not yet run against Atlas.
