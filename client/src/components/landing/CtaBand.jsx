@@ -1,5 +1,6 @@
 import { usePreferences } from '../../context/PreferencesContext'
 import { ROUTES } from '../../routes'
+import { USE_MOCK } from '../../api/client'
 import { Button, Container } from '../ui'
 
 export default function CtaBand() {
@@ -18,8 +19,9 @@ export default function CtaBand() {
           <Button href={ROUTES.register} variant="light" size="lg">
             {t.cta.getStarted}
           </Button>
-          <Button href={ROUTES.dashboard} variant="outlineLight" size="lg">
-            {t.cta.demo}
+          {/* Sample data: open the demo. Real server: the demo needs an account, so offer Sign in. */}
+          <Button href={USE_MOCK ? ROUTES.dashboard : ROUTES.login} variant="outlineLight" size="lg">
+            {USE_MOCK ? t.cta.demo : t.header.signIn}
           </Button>
         </div>
       </div>

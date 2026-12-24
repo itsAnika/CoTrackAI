@@ -16,7 +16,7 @@ export class ApiError extends Error {
 }
 
 /* No backend yet → answer from mock.js. Set VITE_USE_MOCK=false in client/.env to use the real API. */
-const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
+export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false'
 
 export async function api(path, { method = 'GET', body, query } = {}) {
   if (USE_MOCK) {

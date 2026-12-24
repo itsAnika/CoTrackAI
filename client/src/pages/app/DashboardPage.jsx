@@ -9,10 +9,16 @@ import {
 import { CAT_BG } from '../../components/app/styles'
 import { usePreferences } from '../../context/PreferencesContext'
 import { activityIcon, activityTitle, CATEGORY_TONE } from '../../lib/activity'
-import { dayShort, num } from '../../lib/format'
+import { dayShort, localize, num } from '../../lib/format'
 import { errorText, useApi } from '../../lib/useApi'
 
 const CATS = ['transport', 'electricity', 'food']
+
+/* Whole kg with thousands separators, so big totals stay readable: 12428 → "12,428". */
+const kgWhole = (v, lang) => localize(Math.round(v || 0).toLocaleString('en-US'), lang)
+
+/* Very large percentages are shown as "999%+" so the card keeps its size. */
+const pctText = (p, lang) => (p > 999 ? `${localize(999, lang)}%+` : `${num(Math.round(p), lang, 0)}%`)
 
 export default function DashboardPage() {
   const { t, lang } = usePreferences()
@@ -47,10 +53,13 @@ export default function DashboardPage() {
       />
       {error && <Notice kind="error">{errorText(error, app)}</Notice>}
 
-      <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
-        <Stat icon="leaf" label={d.thisMonth} value={data ? num(data.thisMonth.totalKg, lang, 0) : '—'} unit={data ? kg : undefined} delta={data ? monthDelta.text : ' '} deltaTone={monthDelta.tone} />
+      {/* 2 × 2 cards, and 4 in a row only when the content area itself is wide (≥ 1024 px),
+          so labels like "Top emission category" never get squeezed. */}
+      <div className="@container">
+      <div className="grid grid-cols-2 gap-5 @5xl:grid-cols-4">
+        <Stat icon="leaf" label={d.thisMonth} value={data ? kgWhole(data.thisMonth.totalKg, lang) : '—'} unit={data ? kg : undefined} delta={data ? monthDelta.text : ' '} deltaTone={monthDelta.tone} />
         {goal ? (
-          <Stat icon="target" label={d.target} value={num(goal.targetKg, lang, 0)} unit={kg} delta={goal.reductionPct > 0 ? d.targetBelow(num(Math.round(goal.reductionPct), lang, 0)) : ' '} />
+          <Stat icon="target" label={d.target} value={kgWhole(goal.targetKg, lang)} unit={kg} delta={goal.reductionPct > 0 ? d.targetBelow(num(Math.round(goal.reductionPct), lang, 0)) : ' '} />
         ) : (
           <Stat icon="target" label={d.target} value="—" delta={d.noGoal} />
         )}
@@ -62,6 +71,7 @@ export default function DashboardPage() {
           valueText={data?.topCategory ? app.categories[data.topCategory.category] : '—'}
           delta={data?.topCategory ? d.ofMonth(num(Math.round(data.topCategory.share * 100), lang, 0)) : d.noTop}
         />
+      </div>
       </div>
 
       {data && !data.hasActivity ? (
@@ -102,19 +112,20 @@ export default function DashboardPage() {
           <CardHead>
             <CardTitle>{d.breakdown}</CardTitle>
           </CardHead>
-          <div className="grid grid-cols-[140px_1fr] items-center gap-4">
-            <div>
+          {/* Donut and list sit side by side, and wrap onto two rows when the card is narrow. */}
+          <div className="flex flex-wrap items-center gap-5">
+            <div className="w-[140px] shrink-0">
               <Donut values={data?.thisMonth.byCategory ?? { transport: 0, electricity: 0, food: 0 }} total={data?.thisMonth.totalKg ?? 0} ariaLabel={d.breakdownAria} centerLabel={app.units.kgCo2e} />
             </div>
-            <List>
+            <List className="min-w-[180px] flex-1">
               {CATS.map((c) => {
                 const v = data?.thisMonth.byCategory[c] ?? 0
                 const total = data?.thisMonth.totalKg || 0
                 return (
                   <div key={c}>
-                    <div className="flex justify-between text-[13.5px]">
-                      <span>{app.categories[c]}</span>
-                      <strong className="tabular-nums">{num(v, lang, 0)} {kg}</strong>
+                    <div className="flex justify-between gap-3 text-[13.5px]">
+                      <span className="min-w-0 truncate">{app.categories[c]}</span>
+                      <strong className="whitespace-nowrap tabular-nums">{kgWhole(v, lang)} {kg}</strong>
                     </div>
                     <Bar pct={total ? (v / total) * 100 : 0} color={CAT_BG[c]} />
                   </div>
@@ -131,10 +142,11 @@ export default function DashboardPage() {
               {goal.status === 'above' && <Chip tone="coral">{d.aboveTarget}</Chip>}
             </CardHead>
             <div className="font-display text-[28px] font-extrabold tabular-nums">
-              {goal.percentUsed === null ? '—' : `${num(Math.round(goal.percentUsed), lang, 0)}%`}
+              {goal.percentUsed === null ? '—' : pctText(goal.percentUsed, lang)}
             </div>
-            <CardSub className="mb-[10px]">{d.usedOf(num(goal.usedKg, lang, 0), num(goal.targetKg, lang, 0))}</CardSub>
-            <Bar pct={goal.percentUsed ?? 100} height="h-[10px]" className="" />
+            <CardSub className="mb-[10px]">{d.usedOf(kgWhole(goal.usedKg, lang), kgWhole(goal.targetKg, lang))}</CardSub>
+            {/* The bar turns coral when this month is above the target. */}
+            <Bar pct={goal.percentUsed ?? 100} color={goal.status === 'above' ? 'bg-coral-700' : undefined} height="h-[10px]" className="" />
             <BtnLink to={APP_ROUTES.goal} variant="soft" size="sm" className="mt-4">
               {d.editGoal}
             </BtnLink>
@@ -146,7 +158,7 @@ export default function DashboardPage() {
               <Chip tone="sage">{d.noTarget}</Chip>
             </CardHead>
             <div className="font-display text-[28px] font-extrabold tabular-nums">—</div>
-            <CardSub className="mb-[10px]">{d.usedNoTarget(num(data?.thisMonth.totalKg ?? 0, lang, 0))}</CardSub>
+            <CardSub className="mb-[10px]">{d.usedNoTarget(kgWhole(data?.thisMonth.totalKg ?? 0, lang))}</CardSub>
             <Bar pct={0} height="h-[10px]" className="" />
             <BtnLink to={APP_ROUTES.goal} variant="soft" size="sm" className="mt-4">
               {d.setGoal}
@@ -168,12 +180,12 @@ export default function DashboardPage() {
             {data?.recent.map((a) => (
               <Li key={a.id}>
                 <IconTile tone={CATEGORY_TONE[a.category]} icon={activityIcon(a)} />
-                <div>
+                <div className="min-w-0">
                   <LiTitle>{activityTitle(a, app, lang)}</LiTitle>
                   <LiSub>{dayShort(a.date, lang)}</LiSub>
                 </div>
                 <LiEnd>
-                  <strong className="tabular-nums">{num(a.emissionKg, lang, 1)} {kg}</strong>
+                  <strong className="whitespace-nowrap tabular-nums">{num(a.emissionKg, lang, 1)} {kg}</strong>
                 </LiEnd>
               </Li>
             ))}
