@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import AppLayout from './components/app/AppLayout'
+import OnboardingBanner, { SETUP_START } from './components/app/OnboardingBanner'
 import { APP_ROUTES } from './components/app/appRoutes'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { PreferencesProvider } from './context/PreferencesContext'
@@ -40,11 +41,12 @@ function RequireAuth() {
   return status === 'authenticated' ? <Outlet /> : <Navigate to={ROUTES.login} replace />
 }
 
-/* Login / Register: already signed in → straight to the Dashboard. */
+/* Login / Register: already signed in → the Dashboard, or the first-time setup right after Create account. */
 function GuestOnly() {
-  const { status } = useAuth()
+  const { status, isNewAccount } = useAuth()
   if (status === 'loading') return null
-  return status === 'authenticated' ? <Navigate to={APP_ROUTES.dashboard} replace /> : <Outlet />
+  if (status !== 'authenticated') return <Outlet />
+  return <Navigate to={isNewAccount ? SETUP_START : APP_ROUTES.dashboard} replace />
 }
 
 export default function App() {
@@ -61,8 +63,9 @@ export default function App() {
             </Route>
             <Route element={<RequireAuth />}>
               <Route element={<AppLayout />}>
+                {/* The first-time setup banner shows above Profile and Goal only when ?setup=1 is in the address. */}
                 {APP_PAGES.map((page) => (
-                  <Route key={page.path} path={page.path} element={page.element} />
+                  <Route key={page.path} path={page.path} element={<><OnboardingBanner />{page.element}</>} />
                 ))}
               </Route>
               {/* Pages not built yet → Dashboard (logged-out users are sent to Login first). */}

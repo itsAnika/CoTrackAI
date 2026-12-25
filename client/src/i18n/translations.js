@@ -5,6 +5,8 @@
  * (the Create account form and form validation messages).
  */
 
+import { toBnDigits as toBn } from '../lib/format'
+
 const en = {
   meta: {
     landingTitle: 'Landing page · coTrack AI',
@@ -123,6 +125,19 @@ const en = {
     getStarted: 'Get started',
     rights: '. All rights reserved.',
     prototype: 'Design prototype with demo data',
+  },
+  // First-time setup after Create account (not in design)
+  onboarding: {
+    label: 'Account setup',
+    step: (n, total) => `Step ${n} of ${total}`,
+    profileTitle: 'Tell us about you',
+    profileText: 'Choose your division, household size and how you usually travel, then press Save. Next you will set a monthly goal.',
+    goalTitle: 'Set your monthly goal',
+    goalText: 'Pick a % cut or a kg cap and press Save. Then your Dashboard is ready.',
+    toGoal: 'Continue to goal',
+    toDashboard: 'Go to my Dashboard',
+    back: 'Back',
+    skip: 'Skip for now',
   },
   auth: {
     tabSignIn: 'Sign in',
@@ -271,6 +286,19 @@ const bn = {
     getStarted: 'শুরু করুন',
     rights: '. সর্বস্বত্ব সংরক্ষিত।',
     prototype: 'ডেমো ডেটাসহ ডিজাইন প্রোটোটাইপ',
+  },
+  // অ্যাকাউন্ট তৈরির পর প্রথমবারের সেটআপ (not in design)
+  onboarding: {
+    label: 'অ্যাকাউন্ট সেটআপ',
+    step: (n, total) => `ধাপ ${toBn(n)} / ${toBn(total)}`,
+    profileTitle: 'আপনার সম্পর্কে বলুন',
+    profileText: 'আপনার বিভাগ, পরিবারের সদস্য সংখ্যা ও সাধারণ যাতায়াতের মাধ্যম বেছে নিয়ে সংরক্ষণ করুন। এরপর মাসিক লক্ষ্য ঠিক করবেন।',
+    goalTitle: 'মাসিক লক্ষ্য ঠিক করুন',
+    goalText: '% কমানো অথবা kg সীমা বেছে নিয়ে সংরক্ষণ করুন। তারপর আপনার ড্যাশবোর্ড প্রস্তুত।',
+    toGoal: 'লক্ষ্য ঠিক করতে এগিয়ে যান',
+    toDashboard: 'আমার ড্যাশবোর্ডে যান',
+    back: 'পেছনে',
+    skip: 'এখন বাদ দিন',
   },
   auth: {
     tabSignIn: 'সাইন ইন',
