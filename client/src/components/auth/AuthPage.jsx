@@ -5,6 +5,7 @@ import { USE_MOCK } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { usePreferences } from '../../context/PreferencesContext'
 import { APP_ROUTES } from '../app/appRoutes'
+import { SETUP_START } from '../app/OnboardingBanner'
 import { ROUTES } from '../../routes'
 import { buttonClass } from '../buttonStyles'
 import { BrandLink, Button, InlineSvg, LanguageSwitch, ThemeToggle } from '../ui'
@@ -60,9 +61,14 @@ export default function AuthPage({ mode }) {
     setBusy(true)
     setMessage(null)
     try {
-      if (isRegister) await register(values.name.trim(), values.email.trim(), values.password)
-      else await login(values.email.trim(), values.password)
-      navigate(APP_ROUTES.dashboard, { replace: true })
+      // A brand-new account starts the first-time setup (Profile → Goal → Dashboard); sign-in goes straight to the Dashboard.
+      if (isRegister) {
+        await register(values.name.trim(), values.email.trim(), values.password)
+        navigate(SETUP_START, { replace: true })
+      } else {
+        await login(values.email.trim(), values.password)
+        navigate(APP_ROUTES.dashboard, { replace: true })
+      }
     } catch (err) {
       setMessage({ code: err.code })
       setBusy(false)

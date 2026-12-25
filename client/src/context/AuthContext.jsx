@@ -10,6 +10,8 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [status, setStatus] = useState('loading') // loading | authenticated | anonymous
+  // true right after Create account, so the app can start the first-time setup (Profile → Goal → Dashboard)
+  const [isNewAccount, setIsNewAccount] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -22,6 +24,7 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (email, password) => {
     const d = await api('/auth/login', { method: 'POST', body: { email, password } })
     setUser(d.user)
+    setIsNewAccount(false)
     setStatus('authenticated')
     return d.user
   }, [])
@@ -29,6 +32,7 @@ export function AuthProvider({ children }) {
   const register = useCallback(async (name, email, password) => {
     const d = await api('/auth/register', { method: 'POST', body: { name, email, password } })
     setUser(d.user)
+    setIsNewAccount(true)
     setStatus('authenticated')
     return d.user
   }, [])
@@ -36,18 +40,20 @@ export function AuthProvider({ children }) {
   const logout = useCallback(async () => {
     await api('/auth/logout', { method: 'POST' }).catch(() => {})
     setUser(null)
+    setIsNewAccount(false)
     setStatus('anonymous')
   }, [])
 
   /* Called when any API request reports the session has ended. */
   const sessionEnded = useCallback(() => {
     setUser(null)
+    setIsNewAccount(false)
     setStatus('anonymous')
   }, [])
 
   const value = useMemo(
-    () => ({ user, status, login, register, logout, setUser, sessionEnded }),
-    [user, status, login, register, logout, sessionEnded],
+    () => ({ user, status, isNewAccount, login, register, logout, setUser, sessionEnded }),
+    [user, status, isNewAccount, login, register, logout, sessionEnded],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
