@@ -116,8 +116,12 @@
     - CORS allows only the Vercel URL
     - login is rate-limited
   - Test with **two accounts**: A must never see or change B's data through any endpoint.
+  - **Follow-ups from Anika's review of PR #33:**
+    - **Upper limits on inputs.** `ml-service` `POST /forecast` accepts unrealistic values (100000 kg per category answered 300000): add a sensible maximum (e.g. 1000 kg per category per week) and return 422 above it, with a test. Do the same for activity quantities on the server (someone saved about 12,400 kg of electricity in one month); pick limits that a real Bangladeshi household could not exceed, and keep the client mock in step.
+    - **Test accounts in Atlas.** List every test account in the shared database (`task06.*`, `task06-*`, other `@example.com` emails). Ask Alfi which to keep, then remove the rest together with their activities, emission records, summaries, goals, forecasts, anomalies and recommendations. Note in `SECURITY_CHECK.md` which test accounts remain and why.
+    - **Issue #30** (History page scrolls sideways at 375 px): add `relative` to the History table wrapper, then close the issue in the PR (`Closes #30`). Low priority, the team is laptop-first.
   - Fix what fails, then write `docs/testing/SECURITY_CHECK.md` as a ticked checklist.
-- **Done when:** the whole checklist is ticked and every fix is in the PR.
+- **Done when:** the whole checklist is ticked, the three follow-ups above are done, and every fix is in the PR.
 
 ### Task 08: API and ML documentation
 - **Branch:** `docs/api-and-model`
