@@ -9,6 +9,7 @@ import { errorHandler, notFoundHandler, requireAppHeader } from './middleware/er
 import activitiesRouter from './routes/activities.js'
 import authRouter from './routes/auth.js'
 import goalsRouter from './routes/goals.js'
+import { insightsRouter, notificationsRouter } from './routes/insights.js'
 import { dashboardRouter, factorsRouter } from './routes/misc.js'
 import profileRouter from './routes/profile.js'
 
@@ -39,6 +40,8 @@ export function createApp() {
   api.use('/factors', factorsRouter)
   api.use('/dashboard', dashboardRouter)
   api.use('/goals', goalsRouter)
+  api.use('/insights', insightsRouter)
+  api.use('/notifications', notificationsRouter)
   api.use(notFoundHandler)
   app.use('/api', api)
 
