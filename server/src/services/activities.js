@@ -3,7 +3,8 @@ import { Activity, TYPES, UNITS } from '../models/Activity.js'
 import { EmissionRecord } from '../models/EmissionRecord.js'
 import { badRequest, notFound } from '../utils/http.js'
 import { clientToday, isoDay, num, oneOf } from '../utils/validate.js'
-import { calculateEmission, round } from './calculation.js'
+import { activityAmount, calculateEmission, round } from './calculation.js'
+import { getActiveFactor } from './factors.js'
 import { recomputeMonths } from './summary.js'
 
 const MIN_DATE = new Date('2000-01-01T00:00:00.000Z')
@@ -148,12 +149,42 @@ export async function restoreDemoData(userId, today) {
     if (i % 3 === 0) plans.push({ category: 'food', type: 'veg', date: iso(d), quantity: 1 })
   }
 
+  /*
+   * #59: saving 147 activities one by one took ~106 s on Render → Atlas. Now each factor is looked up once,
+   * and all activities, then all their emission records, are saved in two insertMany calls (same values).
+   */
+  const factorCache = {}
+  const factorFor = async (category, type) => {
+    const key = `${category}.${type}`
+    if (!(key in factorCache)) factorCache[key] = await getActiveFactor(category, type)
+    if (!factorCache[key]) throw badRequest('FACTOR_MISSING', { category, type })
+    return factorCache[key]
+  }
+
+  const rows = []
   for (const p of plans) {
     const input = parseActivityInput(p, iso(end))
-    const calc = await calculateEmission(input)
-    const activity = await Activity.create({ ...input, userId, emissionKg: calc.kgCO2e, emissionFactorId: calc.factor._id })
-    await writeRecord(activity, calc)
+    const factor = await factorFor(input.category, input.type)
+    const amount = activityAmount(input)
+    rows.push({ input, factor, amount: round(amount, 4), kgCO2e: round(amount * factor.value, 4) })
   }
+
+  const activities = await Activity.insertMany(
+    rows.map((r) => ({ ...r.input, userId, emissionKg: r.kgCO2e, emissionFactorId: r.factor._id })),
+  )
+  await EmissionRecord.insertMany(
+    activities.map((a, i) => ({
+      userId,
+      activityId: a._id,
+      category: a.category,
+      type: a.type,
+      date: a.date,
+      activityAmount: rows[i].amount,
+      kgCO2e: rows[i].kgCO2e,
+      factor: { key: rows[i].factor.key, value: rows[i].factor.value, unit: rows[i].factor.unit, version: rows[i].factor.version },
+      calculatedAt: new Date(),
+    })),
+  )
   await recomputeMonths(userId, [...existing.map((a) => a.date), ...plans.map((p) => new Date(p.date + 'T00:00:00Z'))])
   return plans.length
 }
