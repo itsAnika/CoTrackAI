@@ -113,7 +113,11 @@ export default function InsightsPage() {
                   <Li key={`${item.category}.${item.activity}`}>
                     <Rank n={num(i + 1, lang, 0)} />
                     <div className="min-w-0 flex-1">
-                      <LiTitle>{app.types[item.activity] ?? item.activity} · {app.categories[item.category]}</LiTitle>
+                      {/* Electricity has one type ("Electricity use"), so the category name would only repeat it */}
+                      <LiTitle>
+                        {app.types[item.activity] ?? item.activity}
+                        {item.category !== 'electricity' && ` · ${app.categories[item.category]}`}
+                      </LiTitle>
                       <LiSub>{s.ofTotal(num(item.percent, lang, 1))}</LiSub>
                       <Bar pct={item.percent} color={CAT_BG[item.category]} className="mt-[6px]" />
                     </div>
