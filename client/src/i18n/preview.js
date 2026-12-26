@@ -103,12 +103,10 @@ const en = {
   notifications: { // (not in design)
     title: 'Notifications', lead: 'Alerts about spikes, your monthly goal and new tips, in one place.',
     unread: 'Unread', markAll: 'Mark all as read', open: 'Open',
-    items: [
-      ['anomaly', 'Electricity use spiked this week', 'About 40% above your usual week. See what caused it.', '2 hours ago'],
-      ['goal', "You've used 80% of this month's goal", 'About 226 kg CO₂e of your 283 kg target so far.', 'Yesterday'],
-      ['tip', 'New top tip: take the metro for most car trips', 'Saves about 21 kg CO₂e a month.', '3 days ago'],
-      ['report', 'Your monthly report is ready', 'A one-page summary you can download as PDF.', '1 week ago'],
-    ],
+    // Task 05: real notifications from GET /api/notifications
+    spikeTitle: (cat) => `${cat} spike this week`,
+    goalExceeded: 'Monthly goal exceeded', goal80: "You've used 80% of your monthly goal",
+    caughtUp: "You're all caught up.", caughtUpText: 'Spikes, goal alerts and new tips will appear here.',
     artTitle: 'Nothing slips by', artText: 'Important changes reach you as soon as they happen.',
   },
   goal: null,
@@ -221,12 +219,9 @@ const bn = {
   notifications: {
     title: 'নোটিফিকেশন', lead: 'হঠাৎ বৃদ্ধি, মাসিক লক্ষ্য ও নতুন পরামর্শের সতর্কতা, এক জায়গায়।',
     unread: 'অপঠিত', markAll: 'সব পঠিত হিসেবে চিহ্নিত করুন', open: 'খুলুন',
-    items: [
-      ['anomaly', 'এই সপ্তাহে বিদ্যুৎ ব্যবহার হঠাৎ বেড়েছে', 'আপনার স্বাভাবিক সপ্তাহের চেয়ে প্রায় ৪০% বেশি। কারণ দেখুন।', '২ ঘণ্টা আগে'],
-      ['goal', 'এই মাসের লক্ষ্যের ৮০% ব্যবহার হয়েছে', 'এখন পর্যন্ত ২৮৩ কেজি লক্ষ্যের মধ্যে প্রায় ২২৬ কেজি CO₂e।', 'গতকাল'],
-      ['tip', 'নতুন সেরা পরামর্শ: বেশিরভাগ গাড়ির যাত্রায় মেট্রো নিন', 'মাসে প্রায় ২১ কেজি CO₂e সাশ্রয়।', '৩ দিন আগে'],
-      ['report', 'আপনার মাসিক রিপোর্ট তৈরি', 'এক পাতার সারাংশ, PDF হিসেবে ডাউনলোড করা যায়।', '১ সপ্তাহ আগে'],
-    ],
+    spikeTitle: (cat) => `এই সপ্তাহে ${cat} হঠাৎ বেড়েছে`,
+    goalExceeded: 'মাসিক লক্ষ্য ছাড়িয়ে গেছে', goal80: 'মাসিক লক্ষ্যের ৮০% ব্যবহার হয়েছে',
+    caughtUp: 'আপনার সব দেখা হয়ে গেছে।', caughtUpText: 'হঠাৎ বৃদ্ধি, লক্ষ্যের সতর্কতা ও নতুন পরামর্শ এখানে দেখা যাবে।',
     artTitle: 'কিছুই বাদ পড়ে না', artText: 'গুরুত্বপূর্ণ পরিবর্তন সঙ্গে সঙ্গে আপনার কাছে পৌঁছায়।',
   },
   goal: null,
