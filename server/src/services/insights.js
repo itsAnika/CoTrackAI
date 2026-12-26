@@ -357,6 +357,7 @@ export function insightsPreview(insights) {
     latestAnomaly: insights.anomalies[0] ?? null,
     topContributor: insights.topContributors.items[0] ?? null,
     topTip: insights.recommendations[0] ?? null,
+    recommendationStats: insights.recommendationStats, // Task 10: "Saved so far" on the dashboard
   }
 }
 

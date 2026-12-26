@@ -30,6 +30,7 @@ export default function DashboardPage() {
   const legend = CATS.map((c) => ({ label: app.categories[c], color: CAT_BG[c] }))
   const kg = app.units.kg
   const goal = data?.goal ?? null
+  const saved = data?.insights?.recommendationStats ?? null // { completed, savedKg }
 
   let monthDelta = { text: d.noLastMonth, tone: 'muted' }
   if (data?.lastMonth.hasData && data.lastMonth.totalKg > 0) {
@@ -63,7 +64,11 @@ export default function DashboardPage() {
         ) : (
           <Stat icon="target" label={d.target} value="—" delta={d.noGoal} />
         )}
-        <Stat tone="lav" icon="trend" label={d.forecast} value="—" delta={d.noForecast} deltaTone="lav" />
+        {data?.forecast ? (
+          <Stat tone="lav" icon="trend" label={d.forecast} value={kgWhole(data.forecast.predictedKg, lang)} unit={kg} delta={d.forecastBase(kgWhole(data.forecast.baselineKg, lang))} deltaTone="lav" />
+        ) : (
+          <Stat tone="lav" icon="trend" label={d.forecast} value="—" delta={d.noForecast} deltaTone="lav" />
+        )}
         <Stat
           tone="cream"
           icon="bolt"
@@ -71,6 +76,18 @@ export default function DashboardPage() {
           valueText={data?.topCategory ? app.categories[data.topCategory.category] : '—'}
           delta={data?.topCategory ? d.ofMonth(num(Math.round(data.topCategory.share * 100), lang, 0)) : d.noTop}
         />
+        {/* Task 10: kg saved by tips marked as done (Recommendations page). Full width under the 4 cards. */}
+        <Link to={APP_ROUTES.recommendations} className="col-span-2 text-ink no-underline @5xl:col-span-4">
+          <Stat
+            tone="sage"
+            icon="leaf"
+            label={d.saved}
+            value={num(saved?.savedKg ?? 0, lang, 1)}
+            unit={kg}
+            delta={saved?.completed ? d.savedFrom(num(saved.completed, lang, 0), saved.completed) : d.savedNone}
+            deltaTone="down"
+          />
+        </Link>
       </div>
       </div>
 

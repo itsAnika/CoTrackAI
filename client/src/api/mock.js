@@ -308,6 +308,7 @@ function insights(db, today) {
 const insightsPreview = (ins) => ({
   weeksOfData: ins.weeksOfData, anomalyCount: ins.anomalies.length, latestAnomaly: ins.anomalies[0] ?? null,
   topContributor: ins.topContributors.items[0] ?? null, topTip: ins.recommendations[0] ?? null,
+  recommendationStats: ins.recommendationStats, // Task 10: "Saved so far"
 })
 
 function notifications(db, today) {
