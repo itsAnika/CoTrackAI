@@ -44,7 +44,7 @@ The trained model (`model/`) is **not committed**. `python train.py` rebuilds it
 - It forecasts the week **after** the last entry. Only the last 4 weeks are used.
 - `baseline_kg` = the last week's total.
 - **Fewer than 4 weeks** (or no trained model): `predicted_kg` = `baseline_kg` and `model_version` = `"baseline-last-week"`.
-- Wrong input (missing field, negative kg, bad date, weeks out of order or with gaps) → `422`.
+- Wrong input (missing field, negative kg, more than 2000 kg in one category in one week, bad date, weeks out of order or with gaps) → `422`.
 
 **How the forecast works:** the random forest predicts the **change** from last week, and the forecast is last week's total + that change. A random forest can only output values it saw in training (about 22–152 kg a week here); predicting the change lets it follow a real user whose totals are higher.
 

@@ -5,6 +5,7 @@ import mongoose from 'mongoose'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { corsAllowlist } from './middleware/cors.js'
 import { errorHandler, notFoundHandler, requireAppHeader } from './middleware/errors.js'
 import activitiesRouter from './routes/activities.js'
 import authRouter from './routes/auth.js'
@@ -22,6 +23,7 @@ export function createApp() {
   app.use(helmet())
   app.use(express.json({ limit: '50kb' }))
   app.use(cookieParser())
+  app.use('/api', corsAllowlist) // Task 07: only CLIENT_ORIGIN gets CORS headers
 
   const api = express.Router()
   api.use((req, res, next) => {

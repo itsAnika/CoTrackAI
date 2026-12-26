@@ -8,6 +8,23 @@ import { recomputeMonths } from './summary.js'
 
 const MIN_DATE = new Date('2000-01-01T00:00:00.000Z')
 
+/*
+ * Task 07: upper limits that a real Bangladeshi household cannot go past (they stop typing mistakes such as
+ * an extra zero and made-up numbers; the dashboard, goal, forecast and report all add these values up).
+ *   transport   1000 km per trip and 1000 km per day in total (Teknaf–Tetulia, the longest road trip in the
+ *               country, is about 1000 km; nobody drives further than that in one day)
+ *   electricity 3000 kWh per entry and per calendar month in total (a large home with several ACs in summer
+ *               uses about 1500 kWh a month; the BPDB top residential slab starts at 600 kWh); a bill of at most
+ *               ৳100,000 and a rate of at most ৳50 per kWh (residential rates are about ৳5–15)
+ *   food        10 meals per entry (as before) and 30 meals per day in total (10 people × 3 meals)
+ * The per-period totals are counted from the user's own saved entries of that day / month.
+ */
+export const LIMITS = {
+  transport: { perTripKm: 1000, total: 1000, period: 'day', unit: 'km' },
+  electricity: { perEntryKwh: 3000, total: 3000, period: 'month', unit: 'kWh', maxBill: 100000, maxRate: 50 },
+  food: { perEntryMeals: 10, total: 30, period: 'day', unit: 'meals' },
+}
+
 /* Validate and normalise an activity payload from the client. */
 export function parseActivityInput(body, today) {
   const category = oneOf(body?.category, 'category', Object.keys(TYPES))
@@ -19,22 +36,30 @@ export function parseActivityInput(body, today) {
   const out = { category, type, date, unit: UNITS[category], trips: 1, electricity: {} }
 
   if (category === 'transport') {
-    out.quantity = num(body.quantity, 'quantity', { min: 0.1, max: 10000 })
+    out.quantity = num(body.quantity, 'quantity', { min: 0.1, max: LIMITS.transport.perTripKm })
     out.trips = num(body.trips ?? 1, 'trips', { min: 1, max: 20, integer: true })
+    // distance × trips is the day's distance for this entry
+    if (out.quantity * out.trips > LIMITS.transport.total) {
+      throw badRequest('VALIDATION', { field: 'trips', rule: 'max', max: Math.max(1, Math.floor(LIMITS.transport.total / out.quantity)) })
+    }
   } else if (category === 'food') {
-    out.quantity = num(body.quantity, 'quantity', { min: 1, max: 10, integer: true })
+    out.quantity = num(body.quantity, 'quantity', { min: 1, max: LIMITS.food.perEntryMeals, integer: true })
   } else {
     const e = body.electricity || {}
     const inputMode = oneOf(e.inputMode ?? 'kwh', 'inputMode', ['kwh', 'bill'])
     out.electricity.inputMode = inputMode
     if (inputMode === 'bill') {
-      const billAmount = num(e.billAmount, 'billAmount', { min: 1, max: 10000000 })
-      const ratePerKwh = num(e.ratePerKwh, 'ratePerKwh', { min: 0.1, max: 1000 })
+      const billAmount = num(e.billAmount, 'billAmount', { min: 1, max: LIMITS.electricity.maxBill })
+      const ratePerKwh = num(e.ratePerKwh, 'ratePerKwh', { min: 0.1, max: LIMITS.electricity.maxRate })
       out.electricity.billAmount = billAmount
       out.electricity.ratePerKwh = ratePerKwh
       out.quantity = round(billAmount / ratePerKwh, 2)
+      // the kWh worked out from the bill must stay within the same limit as a meter reading
+      if (out.quantity > LIMITS.electricity.perEntryKwh) {
+        throw badRequest('VALIDATION', { field: 'billAmount', rule: 'max', max: Math.floor(LIMITS.electricity.perEntryKwh * ratePerKwh) })
+      }
     } else {
-      out.quantity = num(body.quantity, 'quantity', { min: 1, max: 100000 })
+      out.quantity = num(body.quantity, 'quantity', { min: 1, max: LIMITS.electricity.perEntryKwh })
     }
     out.electricity.acHours = num(e.acHours, 'acHours', { min: 0, max: 24, required: false })
     out.electricity.fanHours = num(e.fanHours, 'fanHours', { min: 0, max: 24, required: false })
@@ -64,9 +89,30 @@ export function toPublicActivity(a) {
   }
 }
 
+/*
+ * Task 07: the day's (transport, food) or month's (electricity) total of the user's own entries, plus this one,
+ * must stay within LIMITS. excludeId = the entry being edited (its old amount is replaced, not added).
+ */
+export async function checkPeriodTotal(userId, input, excludeId = null) {
+  const limit = LIMITS[input.category]
+  const d = input.date
+  const start = limit.period === 'month' ? new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)) : d
+  const end = limit.period === 'month' ? new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)) : new Date(d.getTime() + 86400000)
+  const amountOf = input.category === 'transport' ? { $multiply: ['$quantity', { $ifNull: ['$trips', 1] }] } : '$quantity'
+  const match = { userId: new mongoose.Types.ObjectId(userId), category: input.category, date: { $gte: start, $lt: end } }
+  if (excludeId) match._id = { $ne: excludeId }
+  const [row] = await Activity.aggregate([{ $match: match }, { $group: { _id: null, used: { $sum: amountOf } } }])
+  const used = row?.used ?? 0
+  const amount = input.category === 'transport' ? input.quantity * input.trips : input.quantity
+  if (used + amount > limit.total + 1e-9) {
+    const field = input.category === 'electricity' && input.electricity?.inputMode === 'bill' ? 'billAmount' : 'quantity'
+    throw badRequest('VALIDATION', { field, rule: 'total', period: limit.period, max: limit.total, used: round(used, 2), unit: limit.unit })
+  }
+}
+
 async function writeRecord(activity, calc) {
   await EmissionRecord.findOneAndUpdate(
-    { activityId: activity._id },
+    { activityId: activity._id, userId: activity.userId },
     {
       $set: {
         userId: activity.userId,
@@ -84,6 +130,7 @@ async function writeRecord(activity, calc) {
 }
 
 export async function createActivity(userId, input) {
+  await checkPeriodTotal(userId, input)
   const calc = await calculateEmission(input)
   const activity = await Activity.create({
     ...input,
@@ -106,6 +153,7 @@ export async function findOwnActivity(userId, id) {
 export async function updateActivity(userId, id, input) {
   const activity = await findOwnActivity(userId, id)
   if (input.category !== activity.category) throw badRequest('VALIDATION', { field: 'category', rule: 'immutable' })
+  await checkPeriodTotal(userId, input, activity._id)
   const previousDate = activity.date
   const calc = await calculateEmission(input)
   activity.set({ ...input, emissionKg: calc.kgCO2e, emissionFactorId: calc.factor._id })
@@ -117,7 +165,7 @@ export async function updateActivity(userId, id, input) {
 
 export async function deleteActivity(userId, id) {
   const activity = await findOwnActivity(userId, id)
-  await EmissionRecord.deleteOne({ activityId: activity._id })
+  await EmissionRecord.deleteOne({ activityId: activity._id, userId: activity.userId })
   await activity.deleteOne()
   await recomputeMonths(userId, [activity.date])
 }
