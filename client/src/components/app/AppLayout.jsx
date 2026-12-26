@@ -50,7 +50,7 @@ function Sidebar({ monthTotal, goal, onSignOut }) {
   return (
     <aside
       aria-label={n.mainNav}
-      className="flex max-w-[260px] flex-[1_1_240px] flex-col gap-[6px] border-r border-line bg-side px-[14px] py-5 max-md:max-w-none max-md:flex-row max-md:overflow-x-auto max-md:px-3 max-md:py-[10px]"
+      className="flex max-w-[260px] flex-[1_1_240px] flex-col gap-[6px] border-r border-line bg-side px-[14px] py-5 max-md:max-w-none max-md:flex-row max-md:overflow-x-auto max-md:px-3 max-md:py-[10px] print:hidden"
     >
       <Link
         to={APP_ROUTES.dashboard}
@@ -101,7 +101,7 @@ function Topbar({ title, user }) {
   const { t } = usePreferences()
   const initial = (user?.name || '?').trim().charAt(0).toLocaleUpperCase()
   return (
-    <header className="sticky top-0 z-40 flex h-[68px] items-center gap-[14px] border-b border-line bg-header px-8 max-md:px-4">
+    <header className="sticky top-0 z-40 flex h-[68px] print:hidden items-center gap-[14px] border-b border-line bg-header px-8 max-md:px-4">
       <span className="text-[13.5px] text-muted max-sm:hidden">
         {t.app.nav.app} <strong className="text-ink">{title}</strong>
       </span>
@@ -126,12 +126,12 @@ export function AppPage({ art, artTitle, artText, children }) {
   return (
     <main
       id="main"
-      className="grid grid-cols-1 items-start gap-7 px-4 pt-5 pb-10 md:px-8 md:pt-7 md:pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(320px,38%)]"
+      className="grid grid-cols-1 items-start gap-7 px-4 pt-5 pb-10 md:px-8 md:pt-7 md:pb-12 lg:grid-cols-[minmax(0,1fr)_minmax(320px,38%)] print:block print:p-0"
     >
       <div className="flex flex-col gap-4 md:gap-5 *:animate-fade-up">{children}</div>
       <figure
         aria-label={t.app.illustration}
-        className="relative m-0 aspect-[4/3] animate-art-in overflow-hidden rounded-[28px] bg-sky-50 shadow-lift max-lg:order-first sm:aspect-[16/8] lg:aspect-[4/5]"
+        className="relative m-0 aspect-[4/3] animate-art-in print:hidden overflow-hidden rounded-[28px] bg-sky-50 shadow-lift max-lg:order-first sm:aspect-[16/8] lg:aspect-[4/5]"
       >
         <InlineSvg svg={getArt(art, theme)} className="h-full" />
         <figcaption className="absolute right-4 bottom-4 left-4 flex items-start gap-[10px] rounded-2xl bg-surface px-4 py-3 text-[13.5px] text-ink-2 shadow-card">
