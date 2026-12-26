@@ -34,7 +34,7 @@ const navLinkCls = ({ isActive }) =>
     isActive ? 'bg-sage-50 font-semibold text-forest-deep' : 'font-medium text-ink-2 hover:bg-nav-hover',
   )
 
-function Sidebar({ monthTotal, goal, onSignOut }) {
+function Sidebar({ monthTotal, goal, miniState, onSignOut }) {
   const { t, lang } = usePreferences()
   const n = t.app.nav
   const signOutBtn = (extra = '') => (
@@ -88,7 +88,10 @@ function Sidebar({ monthTotal, goal, onSignOut }) {
           </div>
           <Bar pct={goal ? goal.percentUsed ?? 100 : 0} height="h-[10px]" className="mt-2" />
           <div className="mt-[6px] text-muted">
-            {goal ? n.goalMiniOf(num(goal.usedKg, lang, 0), num(goal.targetKg, lang, 0)) : n.goalMiniNone(num(monthTotal, lang, 0))}
+            {/* #48: never show "0 kg" while loading or after a failed request */}
+            {miniState === 'loading' && '—'}
+            {miniState === 'error' && n.goalMiniError}
+            {miniState === 'ready' && (goal ? n.goalMiniOf(num(goal.usedKg, lang, 0), num(goal.targetKg, lang, 0)) : n.goalMiniNone(num(monthTotal, lang, 0)))}
           </div>
         </div>
         {signOutBtn('mt-2 w-full')}
@@ -154,6 +157,7 @@ export default function AppLayout() {
   const [version, setVersion] = useState(0)
   const [monthTotal, setMonthTotal] = useState(0)
   const [goal, setGoal] = useState(null)
+  const [miniState, setMiniState] = useState('loading') // the sidebar box: 'loading' | 'ready' | 'error'
 
   const pageKey = Object.keys(APP_ROUTES).find((k) => APP_ROUTES[k] === pathname) || 'dashboard'
   const title = t.app.titles[pageKey]
@@ -165,8 +169,8 @@ export default function AppLayout() {
   useEffect(() => {
     let active = true
     api('/dashboard', { query: { today: localToday() } })
-      .then((d) => { if (active) { setMonthTotal(d.thisMonth.totalKg); setGoal(d.goal ?? null) } })
-      .catch(() => {})
+      .then((d) => { if (active) { setMonthTotal(d.thisMonth.totalKg); setGoal(d.goal ?? null); setMiniState('ready') } })
+      .catch(() => { if (active) setMiniState('error') })
     return () => { active = false }
   }, [version])
 
@@ -183,7 +187,7 @@ export default function AppLayout() {
   return (
     <AppDataContext.Provider value={data}>
       <div className="flex min-h-0 flex-wrap items-stretch">
-        <Sidebar monthTotal={monthTotal} goal={goal} onSignOut={signOut} />
+        <Sidebar monthTotal={monthTotal} goal={goal} miniState={miniState} onSignOut={signOut} />
         <div className="flex min-w-0 flex-[999_1_560px] flex-col">
           <Topbar title={title} user={user} />
           <Outlet />

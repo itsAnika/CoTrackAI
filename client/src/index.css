@@ -34,6 +34,7 @@
   --color-sky-50: #eaf4fb;
   --color-lav-50: #efe9fa;
   --color-lav-500: #7e68b8;
+  --color-lav-700: #5f4b99; /* text on lav-50: 6.0 : 1 */
   --color-cream: #faf8f2;
   --color-mint-text: #d7e7dd;
   --color-danger: #c8634b;
@@ -98,6 +99,7 @@
   --color-sky-50: #152330;
   --color-lav-50: #201c2d;
   --color-lav-500: #b6a3ec;
+  --color-lav-700: #c9bbf2;
   --color-cream: #201e17;
   --color-danger: #ee987f;
   --color-side: #090c0b;
@@ -147,6 +149,9 @@
 @keyframes dash { to { stroke-dashoffset: 0; } }
 @keyframes twinkle { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
 
+/* Patterns for chart legends (#51): electricity = stripes, food = dots, transport = plain. */
+.pat-stripes { background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.75) 0 1.5px, transparent 1.5px 4px); }
+.pat-dots { background-image: radial-gradient(rgb(255 255 255 / 0.85) 1px, transparent 1.3px); background-size: 4px 4px; }
 .a-drift { animation: drift 14s ease-in-out infinite alternate; }
 .a-drift-slow { animation: drift 22s ease-in-out infinite alternate-reverse; }
 .a-bob { animation: bob 5s ease-in-out infinite; }

@@ -161,7 +161,7 @@ export function LanguageSwitch() {
             aria-pressed={active}
             onClick={() => setLang(opt.code)}
             className={`inline-flex min-h-[34px] cursor-pointer items-center rounded-full px-3 text-[13px] font-semibold ${
-              active ? 'bg-[#3b6b52] text-white' : 'text-[#5e6f66]'
+              active ? 'bg-[#3b6b52] text-white' : 'text-ink-2'
             }`}
           >
             {opt.label}
