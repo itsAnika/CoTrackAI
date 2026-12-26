@@ -84,9 +84,13 @@ function Sidebar({ monthTotal, goal, miniState, onSignOut }) {
         <div className="rounded-2xl bg-cream p-[14px] text-[13px]">
           <div className="flex justify-between gap-2">
             <strong>{n.goalMini}</strong>
-            <span className="tabular-nums">{goal ? `${num(Math.min(100, goal.percentUsed ?? 100), lang, 0)}%` : '—'}</span>
+            {/* #60: show the real % like the Dashboard (no 100 cap); very large values become "999%+" */}
+            <span className="tabular-nums">
+              {goal ? ((goal.percentUsed ?? 100) > 999 ? `${num(999, lang, 0)}%+` : `${num(Math.round(goal.percentUsed ?? 100), lang, 0)}%`) : '—'}
+            </span>
           </div>
-          <Bar pct={goal ? goal.percentUsed ?? 100 : 0} height="h-[10px]" className="mt-2" />
+          {/* The bar itself stops at full width, and turns coral above the target (same as the Dashboard) */}
+          <Bar pct={goal ? goal.percentUsed ?? 100 : 0} color={goal?.status === 'above' ? 'bg-coral-700' : undefined} height="h-[10px]" className="mt-2" />
           <div className="mt-[6px] text-muted">
             {/* #48: never show "0 kg" while loading or after a failed request */}
             {miniState === 'loading' && '—'}
