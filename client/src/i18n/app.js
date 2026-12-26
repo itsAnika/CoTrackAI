@@ -60,7 +60,10 @@ const en = {
   },
   dashboard: {
     lead: 'Your carbon footprint for the last 30 days, and where it is heading.',
-    thisMonth: 'This month', target: 'Monthly target', forecast: 'Next month forecast', top: 'Top emission category',
+    thisMonth: 'This month', target: 'Monthly target', forecast: 'Next week forecast', top: 'Top emission category',
+    forecastBase: (kg) => `Last week: ${kg} kg`,
+    saved: 'Saved so far', savedFrom: (n, count) => `From ${n} completed ${count === 1 ? 'tip' : 'tips'} · see Recommendations`,
+    savedNone: 'Mark a tip as done on the Recommendations page to start saving',
     vsLast: (arrow, pct) => `${arrow} ${pct}% vs last month`,
     targetBelow: (pct) => `${pct}% below last month`,
     aiForecast: 'AI forecast', ofMonth: (pct) => `${pct}% of this month`,
@@ -208,7 +211,10 @@ const bn = {
   },
   dashboard: {
     lead: 'গত ৩০ দিনের কার্বন ফুটপ্রিন্ট এবং এটি কোন দিকে যাচ্ছে।',
-    thisMonth: 'এই মাস', target: 'মাসিক লক্ষ্য', forecast: 'আগামী মাসের পূর্বাভাস', top: 'সর্বোচ্চ নিঃসরণের ক্যাটাগরি',
+    thisMonth: 'এই মাস', target: 'মাসিক লক্ষ্য', forecast: 'আগামী সপ্তাহের পূর্বাভাস', top: 'সর্বোচ্চ নিঃসরণের ক্যাটাগরি',
+    forecastBase: (kg) => `গত সপ্তাহ: ${kg} কেজি`,
+    saved: 'এ পর্যন্ত সাশ্রয়', savedFrom: (n) => `${n}টি সম্পন্ন পরামর্শ থেকে · পরামর্শ দেখুন`,
+    savedNone: 'সাশ্রয় শুরু করতে পরামর্শ পাতায় একটি পরামর্শ সম্পন্ন হিসেবে চিহ্নিত করুন',
     vsLast: (arrow, pct) => `${arrow} গত মাসের তুলনায় ${pct}%`,
     targetBelow: (pct) => `গত মাসের চেয়ে ${pct}% কম`,
     aiForecast: 'এআই পূর্বাভাস', ofMonth: (pct) => `এই মাসের ${pct}%`,

@@ -90,7 +90,7 @@ const en = {
   screens: {
     eyebrow: 'The app',
     title: 'Fifteen calm, connected screens',
-    lead: 'Open any screen to explore it with demo data.',
+    lead: 'Real screenshots of the app. Click any screen to open it.',
   },
   // Screen names (thumbnails, footer)
   pages: {
@@ -252,7 +252,7 @@ const bn = {
   screens: {
     eyebrow: 'অ্যাপটি',
     title: 'পনেরোটি সহজ ও সংযুক্ত স্ক্রিন',
-    lead: 'ডেমো ডেটাসহ দেখতে যেকোনো স্ক্রিন খুলুন।',
+    lead: 'অ্যাপের আসল স্ক্রিনশট। খুলতে যেকোনো স্ক্রিনে ক্লিক করুন।',
   },
   pages: {
     auth: 'সাইন ইন',

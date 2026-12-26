@@ -1,9 +1,9 @@
-import { getArt } from '../../assets/illustrations'
+import { getScreenshot } from '../../assets/screenshots'
 import { usePreferences } from '../../context/PreferencesContext'
 import { ROUTES } from '../../routes'
-import { Container, InlineSvg, SectionHead, SmartLink } from '../ui'
+import { Container, SectionHead, SmartLink } from '../ui'
 
-// `name` keys both the thumbnail illustration (screen-<name>.svg) and the translated title.
+// `name` keys both the real screenshot (assets/screenshots/<name>-day|night.jpg) and the translated title.
 const screens = [
   { name: 'auth', href: ROUTES.login },
   { name: 'profile', href: ROUTES.profile },
@@ -36,9 +36,13 @@ export default function Screens() {
               href={s.href}
               className="flex flex-col gap-[10px] rounded-2xl bg-surface p-[14px] text-ink no-underline shadow-card transition-[transform,translate,box-shadow] duration-200 hover:-translate-y-[3px]"
             >
-              <InlineSvg
-                svg={getArt(`screen-${s.name}`, theme)}
-                className="aspect-square overflow-hidden rounded-[10px] bg-sky-50"
+              <img
+                src={getScreenshot(s.name, theme)}
+                alt=""
+                loading="lazy"
+                width="640"
+                height="400"
+                className="aspect-[16/10] w-full rounded-[10px] border border-line object-cover object-left-top"
               />
               <span className="font-display text-[13.5px] font-semibold">{t.pages[s.name]}</span>
             </SmartLink>
