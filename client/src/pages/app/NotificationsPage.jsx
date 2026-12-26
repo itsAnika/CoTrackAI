@@ -102,6 +102,8 @@ export default function NotificationsPage() {
                     <LiTitle>
                       {isUnread && <span className="mr-2 inline-block size-2 rounded-full bg-danger align-middle" aria-hidden="true" />}
                       {titleOf(it)}
+                      {/* Unread is also said in words, not only by colour (issue #52) */}
+                      {isUnread && <span className="ml-2 align-middle"><Chip tone="coral">{n.new}</Chip></span>}
                     </LiTitle>
                     <LiSub>{it.text}</LiSub>
                     <CardSub>{dayLong(it.date, lang)}</CardSub>
