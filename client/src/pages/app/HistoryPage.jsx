@@ -78,6 +78,9 @@ export default function HistoryPage() {
         </CardHead>
 
         {notice && <div className="mb-3"><Notice kind={notice.kind}>{notice.text}</Notice></div>}
+        {(view === 'daily' ? daily : monthly).loading && !(view === 'daily' ? daily : monthly).data && (
+          <div className="mb-3"><p role="status" className="m-0 text-[13.5px] text-muted">{app.common.loading}</p></div>
+        )}
         {(daily.error || monthly.error) && <div className="mb-3"><Notice kind="error">{errorText(daily.error || monthly.error, app)}</Notice></div>}
 
         {view === 'daily' ? (
@@ -89,7 +92,7 @@ export default function HistoryPage() {
                 <Th>{h.cols.detail}</Th>
                 <Th right>{h.cols.amount}</Th>
                 <Th right>{h.cols.kg}</Th>
-                <Th right><span className="sr-only">{h.cols.actions}</span></Th>
+                <Th right><span className="relative"><span className="sr-only">{h.cols.actions}</span></span></Th>
               </tr>
             </thead>
             <tbody>

@@ -58,6 +58,15 @@ const en = {
     FACTOR_MISSING: 'No emission factor is available for this activity.',
     future: 'The date cannot be in the future.',
   },
+  fieldErrors: {
+    required: 'Enter a value.',
+    number: 'Enter a number.',
+    integer: 'Enter a whole number.',
+    min: (n) => `Enter ${n} or more.`,
+    max: (n) => `Enter ${n} or less.`,
+    date: 'Enter a valid date.',
+    invalid: 'This value is not valid.',
+  },
   dashboard: {
     lead: 'Your carbon footprint for the last 30 days, and where it is heading.',
     thisMonth: 'This month', target: 'Monthly target', forecast: 'Next week forecast', top: 'Top emission category',
@@ -208,6 +217,15 @@ const bn = {
     ACTIVITY_NOT_FOUND: 'এই এন্ট্রিটি আর নেই।',
     FACTOR_MISSING: 'এই কার্যক্রমের জন্য কোনো নিঃসরণ ফ্যাক্টর নেই।',
     future: 'ভবিষ্যতের তারিখ দেওয়া যাবে না।',
+  },
+  fieldErrors: {
+    required: 'একটি মান লিখুন।',
+    number: 'একটি সংখ্যা লিখুন।',
+    integer: 'একটি পূর্ণ সংখ্যা লিখুন।',
+    min: (n) => `${n} বা তার বেশি লিখুন।`,
+    max: (n) => `${n} বা তার কম লিখুন।`,
+    date: 'একটি সঠিক তারিখ দিন।',
+    invalid: 'এই মানটি সঠিক নয়।',
   },
   dashboard: {
     lead: 'গত ৩০ দিনের কার্বন ফুটপ্রিন্ট এবং এটি কোন দিকে যাচ্ছে।',
