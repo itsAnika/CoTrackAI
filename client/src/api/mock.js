@@ -240,7 +240,7 @@ const BY_NAME = { car: 'car', cng: 'CNG auto-rickshaw', motorbike: 'motorbike', 
 const TO_NAME = { bus: 'the bus', metro: 'the metro rail' }
 const MEAL_NAME = { beef: 'beef', chicken: 'chicken', fish: 'fish', veg: 'vegetable or lentil' }
 
-function recommendations(list, today) {
+function recommendations(list, today, completed = {}) {
   const amounts = {}
   list.filter((a) => { const d = daysBetween(a.date, today); return d >= 0 && d < 30 }).forEach((a) => {
     const k = `${a.category}.${a.type}`
@@ -262,6 +262,7 @@ function recommendations(list, today) {
       ? { title: `Take ${TO_NAME[best.to]} instead of ${FROM_NAME[from]}`, detail: `You travelled ${kg1(q)} km by ${BY_NAME[from]} in the last 30 days; by ${BY_NAME[best.to]} that would emit about ${kg1(s)} kg CO2e less.` }
       : { title: `Swap ${MEAL_NAME[from]} meals for ${MEAL_NAME[best.to]} meals`, detail: `You had ${kg1(q)} ${MEAL_NAME[from]} meals in the last 30 days; ${MEAL_NAME[best.to]} meals instead would save about ${kg1(s)} kg CO2e.` }
     const key = `${k}>${category}.${best.to}`
+    if (completed[key]) return // already marked as done (Task 08)
     tips.push({ id: `rec:${key}`, key, ...text, category, fromActivity: from, toActivity: best.to, quantity: q, unit: old.unit, oldFactor: old.value, newFactor: best.alt.value, estSavingKg: s, status: 'open' })
   })
   return tips.sort((a, b) => b.estSavingKg - a.estSavingKg || a.key.localeCompare(b.key)).map((t, i) => ({ ...t, rank: i + 1 }))
@@ -277,7 +278,8 @@ function insights(db, today) {
   const month = {}
   list.filter((a) => a.date.startsWith(today.slice(0, 7)) && a.date <= today).forEach((a) => { const k = `${a.category}.${a.type}`; month[k] = (month[k] || 0) + a.emissionKg })
   const monthTotal = Object.values(month).reduce((s, v) => s + v, 0)
-  const recs = recommendations(list, today)
+  const completed = db.completed || {}
+  const recs = recommendations(list, today, completed)
   const last = weeks[weeks.length - 1]
   const t = parseDay(today)
   // The mock has no ML model: its forecast is the baseline (last week's total).
@@ -298,7 +300,7 @@ function insights(db, today) {
         .map(([k, kg]) => ({ category: k.split('.')[0], activity: k.split('.')[1], kg: round(kg, 2), percent: round((kg / monthTotal) * 100, 1) })),
     },
     recommendations: recs,
-    recommendationStats: { open: recs.length, completed: 0, savedKg: 0 },
+    recommendationStats: completedStats(recs, completed),
     weekly: weeks.slice(-8),
   }
 }
@@ -324,6 +326,94 @@ function notifications(db, today) {
   const tip = ins.recommendations[0]
   if (tip) items.push({ id: `tip:${tip.key}`, type: 'tip', category: tip.category, title: `Top tip: ${tip.title}`, text: tip.detail, date: today, recommendationId: tip.id, estSavingKg: tip.estSavingKg })
   return { notifications: items, count: items.length }
+}
+
+/* ---------- Task 08: mark as done, What-If simulator, monthly report (same shapes as the server) ---------- */
+function completedStats(recs, completed) {
+  const done = Object.values(completed)
+  return { open: recs.length, completed: done.length, savedKg: round(done.reduce((s, r) => s + r.estSavingKg, 0), 2) }
+}
+
+// PATCH /recommendations/:id — the tip leaves the ranked list; the rest are ranked again.
+function completeRecommendation(db, id, body, today) {
+  if (body?.status !== 'completed') throw fail(400, 'VALIDATION', { field: 'status', rule: 'oneOf' })
+  db.completed ||= {}
+  const key = String(id).replace(/^rec:/, '')
+  let rec = db.completed[key]
+  if (!rec) {
+    const tip = recommendations(db.activities, today, db.completed).find((t) => t.id === id)
+    if (!tip) throw fail(404, 'RECOMMENDATION_NOT_FOUND')
+    rec = { ...tip, rank: null, status: 'completed', completedAt: new Date().toISOString() }
+    db.completed[key] = rec
+  }
+  const recs = recommendations(db.activities, today, db.completed)
+  return { recommendation: rec, recommendations: recs, stats: completedStats(recs, db.completed) }
+}
+
+const TYPES = { transport: ['walk', 'rickshaw', 'cng', 'bus', 'metro', 'motorbike', 'car', 'cycle'], electricity: ['grid'], food: ['beef', 'chicken', 'fish', 'veg'] }
+
+// POST /simulations — before / after / saving; the activity itself is not changed.
+function simulate(db, body) {
+  const activityId = body?.activityId ?? body?.activity_id
+  const a = db.activities.find((x) => x.id === activityId)
+  if (!activityId) throw fail(400, 'VALIDATION', { field: 'activityId', rule: 'required' })
+  if (!a) throw fail(404, 'ACTIVITY_NOT_FOUND')
+  const altType = body?.altType ?? body?.alt_subtype
+  if (!TYPES[a.category].includes(altType)) throw fail(400, 'VALIDATION', { field: 'altType', rule: 'oneOf' })
+  if (altType === a.type) throw fail(400, 'VALIDATION', { field: 'altType', rule: 'same' })
+  const alt = factorFor(a.category, altType)
+  if (alt.unit !== a.unit) throw fail(400, 'VALIDATION', { field: 'altType', rule: 'unit' })
+  const amount = a.quantity * (a.category === 'transport' ? a.trips || 1 : 1)
+  const beforeKg = round(a.emissionKg, 2)
+  const afterKg = round(amount * alt.value, 2)
+  const savingKg = round(beforeKg - afterKg, 2)
+  const run = {
+    id: `sim:${Date.now()}`, activityId: a.id, category: a.category, fromType: a.type, altType, amount: round(amount, 2), unit: a.unit,
+    beforeKg, afterKg, savingKg, savingPct: beforeKg > 0 ? round((savingKg / beforeKg) * 100, 1) : null, createdAt: new Date().toISOString(),
+  }
+  db.simulations = [...(db.simulations || []), run]
+  return run
+}
+
+// GET /reports/monthly?month=YYYY-MM
+function monthlyReport(db, month, today) {
+  const current = today.slice(0, 7)
+  month ||= current
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw fail(400, 'VALIDATION', { field: 'month', rule: 'month' })
+  if (month > current) throw fail(400, 'VALIDATION', { field: 'month', rule: 'future' })
+  const [y, m] = month.split('-').map(Number)
+  const prevKey = localDay(new Date(y, m - 2, 1)).slice(0, 7)
+  const rows = db.activities.filter((a) => a.date.startsWith(month))
+  const t = monthTotals(db.activities, month)
+  const p = monthTotals(db.activities, prevKey)
+  const byCategory = { transport: round(t.byCategory.transport, 2), electricity: round(t.byCategory.electricity, 2), food: round(t.byCategory.food, 2) }
+  const totalKg = round(t.totalKg, 2)
+  const daysInMonth = new Date(y, m, 0).getDate()
+  const weekly = []
+  for (let first = 1; first <= daysInMonth; first += 7) {
+    weekly.push({ from: `${month}-${pad(first)}`, to: `${month}-${pad(Math.min(first + 6, daysInMonth))}`, transport: 0, electricity: 0, food: 0, totalKg: 0 })
+  }
+  rows.forEach((a) => { weekly[Math.floor((Number(a.date.slice(8, 10)) - 1) / 7)][a.category] += a.emissionKg })
+  weekly.forEach((w) => { CATS.forEach((c) => { w[c] = round(w[c], 2) }); w.totalKg = round(w.transport + w.electricity + w.food, 2) })
+  const byType = {}
+  rows.forEach((a) => { const k = `${a.category}.${a.type}`; byType[k] = (byType[k] || 0) + a.emissionKg })
+  const isCurrentMonth = month === current
+  const ins = insights(db, today)
+  const done = Object.values(db.completed || {}).filter((r) => r.completedAt.slice(0, 7) === month)
+  return {
+    month, generatedAt: new Date().toISOString(), isCurrentMonth, hasData: rows.length > 0, activityCount: rows.length, totalKg, byCategory,
+    topCategory: totalKg > 0 ? CATS.reduce((a, b) => (byCategory[b] > byCategory[a] ? b : a)) : null,
+    previousMonth: { month: prevKey, totalKg: round(p.totalKg, 2), hasData: p.hasData, changePct: p.totalKg > 0 ? round(((t.totalKg - p.totalKg) / p.totalKg) * 100, 1) : null },
+    goal: goalSummary(db.goals?.[month], t.totalKg),
+    weekly,
+    topContributors: Object.entries(byType).filter(([, kg]) => kg > 0).sort((a, b) => b[1] - a[1]).slice(0, 3)
+      .map(([k, kg]) => ({ category: k.split('.')[0], activity: k.split('.')[1], kg: round(kg, 2), percent: totalKg > 0 ? round((kg / t.totalKg) * 100, 1) : 0 })),
+    // The mock keeps no anomaly history: it shows the spikes of the current month only.
+    anomalies: isCurrentMonth ? ins.anomalies.map((a) => ({ id: a.id, category: a.category, weekStart: a.weekStart, weekEnd: a.weekEnd, observedKg: a.observedKg, expectedKg: a.expectedKg, explanation: a.explanation })) : [],
+    forecast: isCurrentMonth && ins.forecast ? { targetWeekStart: ins.forecast.targetWeekStart, predictedKg: ins.forecast.predictedKg, baselineKg: ins.forecast.baselineKg, source: ins.forecast.source } : null,
+    recommendations: ins.recommendations.slice(0, 3).map((r) => ({ id: r.id, rank: r.rank, title: r.title, detail: r.detail, category: r.category, estSavingKg: r.estSavingKg })),
+    completedThisMonth: { count: done.length, savedKg: round(done.reduce((s, r) => s + r.estSavingKg, 0), 2) },
+  }
 }
 
 /* ---------- writing activities (with the same checks the API makes) ---------- */
@@ -443,6 +533,20 @@ export async function mockApi(path, { method = 'GET', body, query = {} } = {}) {
     }
   }
 
-  // Endpoints for features that aren't built yet (simulator, report …).
+  // Task 08
+  if (path === '/simulations' && method === 'POST') {
+    const simulation = simulate(db, body)
+    save(db)
+    return { simulation }
+  }
+  const recMatch = path.match(/^\/recommendations\/(.+)$/)
+  if (recMatch && method === 'PATCH') {
+    const out = completeRecommendation(db, decodeURIComponent(recMatch[1]), body, today)
+    save(db)
+    return out
+  }
+  if (path === '/reports/monthly') return { report: monthlyReport(db, query.month, today) }
+
+  // Endpoints that don't exist.
   throw fail(503, 'SERVER_UNREACHABLE')
 }

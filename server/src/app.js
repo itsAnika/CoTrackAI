@@ -11,6 +11,7 @@ import authRouter from './routes/auth.js'
 import goalsRouter from './routes/goals.js'
 import { insightsRouter, notificationsRouter } from './routes/insights.js'
 import { dashboardRouter, factorsRouter } from './routes/misc.js'
+import { recommendationsRouter, reportsRouter, simulationsRouter } from './routes/planner.js'
 import profileRouter from './routes/profile.js'
 
 export function createApp() {
@@ -42,6 +43,9 @@ export function createApp() {
   api.use('/goals', goalsRouter)
   api.use('/insights', insightsRouter)
   api.use('/notifications', notificationsRouter)
+  api.use('/simulations', simulationsRouter)
+  api.use('/recommendations', recommendationsRouter)
+  api.use('/reports', reportsRouter)
   api.use(notFoundHandler)
   app.use('/api', api)
 
