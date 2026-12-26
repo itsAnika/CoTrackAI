@@ -73,8 +73,8 @@ The [API test log](api_test_log.md) (Task 04) found no failing endpoints: 67 of 
 
 All 80 runnable checks passed, but Run 2 turned up 2 smaller problems:
 
-- **F-01: "Restore demo data" takes about 106 seconds on the live site.** The button shows "Saving…" for almost 2 minutes before the success message appears. Measured directly against the server: 147 activities in 105.9 s. Locally it takes a few seconds. The cause is that `restoreDemoData` (`server/src/services/activities.js`) saves the 147 sample activities **one at a time**, with several database round trips each, and every round trip from Render to Atlas is slow. Saving them in one batch (`insertMany`) would make it much faster. It still works correctly, but during a demo it looks frozen.
-- **F-02: the sidebar's "This month vs goal" stops at 100 %.** With 216 kg used against a 50 kg goal, the Dashboard says **431 %** ("Above target") while the sidebar says **100 %** (`Math.min(100, …)` in `AppLayout.jsx`). Capping the bar makes sense, but the number should show the real percentage, like the Dashboard does.
+- **F-01: "Restore demo data" takes about 106 seconds on the live site** ([#59](https://github.com/itsAnika/CoTrackAI/issues/59)). The button shows "Saving…" for almost 2 minutes before the success message appears. Measured directly against the server: 147 activities in 105.9 s. Locally it takes a few seconds. The cause is that `restoreDemoData` (`server/src/services/activities.js`) saves the 147 sample activities **one at a time**, with several database round trips each, and every round trip from Render to Atlas is slow. Saving them in one batch (`insertMany`) would make it much faster. It still works correctly, but during a demo it looks frozen.
+- **F-02: the sidebar's "This month vs goal" stops at 100 %** ([#60](https://github.com/itsAnika/CoTrackAI/issues/60)). With 216 kg used against a 50 kg goal, the Dashboard says **431 %** ("Above target") while the sidebar says **100 %** (`Math.min(100, …)` in `AppLayout.jsx`). Capping the bar makes sense, but the number should show the real percentage, like the Dashboard does.
 
 ## Known limitations
 
