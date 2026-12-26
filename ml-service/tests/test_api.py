@@ -60,6 +60,15 @@ def test_fewer_than_four_weeks_returns_the_baseline(client):
     assert body == {"predicted_kg": 18.0, "baseline_kg": 18.0, "model_version": "baseline-last-week"}
 
 
+@pytest.mark.parametrize("field", ["transport_kg", "electricity_kg", "food_kg"])
+def test_more_than_2000_kg_per_category_per_week_is_refused(client, field):
+    # Task 07: 100000 kg used to be accepted (and answered about 300000 kg)
+    week = {"week_start": "2025-11-03", "transport_kg": 1, "electricity_kg": 1, "food_kg": 1}
+    assert client.post("/forecast", json={"weeks": [{**week, field: 2000.01}]}).status_code == 422
+    assert client.post("/forecast", json={"weeks": [{**week, field: 100000}]}).status_code == 422
+    assert client.post("/forecast", json={"weeks": [{**week, field: 2000}]}).status_code == 200
+
+
 def test_heavy_user_is_not_capped_at_the_training_range(client):
     body = client.post("/forecast", json={"weeks": weeks(4, kg=(100.0, 250.0, 60.0))}).json()
     assert body["baseline_kg"] == 410.0 and body["predicted_kg"] > 300

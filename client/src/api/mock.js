@@ -418,6 +418,25 @@ function monthlyReport(db, month, today) {
 }
 
 /* ---------- writing activities (with the same checks the API makes) ---------- */
+// Task 07: the same upper limits as server/src/services/activities.js (LIMITS)
+const LIMITS = {
+  transport: { perTripKm: 1000, total: 1000, period: 'day', unit: 'km' },
+  electricity: { perEntryKwh: 3000, total: 3000, period: 'month', unit: 'kWh', maxBill: 100000, maxRate: 50 },
+  food: { perEntryMeals: 10, total: 30, period: 'day', unit: 'meals' },
+}
+const amountOf = (a) => (a.category === 'transport' ? a.quantity * (a.trips || 1) : a.quantity)
+
+/* The day's (transport, food) or month's (electricity) total of the saved entries plus this one. */
+function checkPeriodTotal(list, input, excludeId = null) {
+  const limit = LIMITS[input.category]
+  const same = (a) => (limit.period === 'month' ? a.date.slice(0, 7) === input.date.slice(0, 7) : a.date === input.date)
+  const used = list.filter((a) => a.id !== excludeId && a.category === input.category && same(a)).reduce((s, a) => s + amountOf(a), 0)
+  if (used + amountOf(input) > limit.total + 1e-9) {
+    const field = input.category === 'electricity' && input.electricity?.inputMode === 'bill' ? 'billAmount' : 'quantity'
+    throw fail(400, 'VALIDATION', { field, rule: 'total', period: limit.period, max: limit.total, used: round(used, 2), unit: limit.unit })
+  }
+}
+
 function validActivity(body, today) {
   const category = body?.category
   if (!CATS.includes(category)) throw fail(400, 'VALIDATION', { field: 'category' })
@@ -432,8 +451,11 @@ function validActivity(body, today) {
       const bill = Number(e.billAmount)
       const rate = Number(e.ratePerKwh)
       if (!(bill > 0)) throw fail(400, 'VALIDATION', { field: 'billAmount' })
+      if (bill > LIMITS.electricity.maxBill) throw fail(400, 'VALIDATION', { field: 'billAmount', rule: 'max', max: LIMITS.electricity.maxBill })
       if (!(rate > 0)) throw fail(400, 'VALIDATION', { field: 'ratePerKwh' })
+      if (rate > LIMITS.electricity.maxRate) throw fail(400, 'VALIDATION', { field: 'ratePerKwh', rule: 'max', max: LIMITS.electricity.maxRate })
       quantity = round(bill / rate, 2)
+      if (quantity > LIMITS.electricity.perEntryKwh) throw fail(400, 'VALIDATION', { field: 'billAmount', rule: 'max', max: Math.floor(LIMITS.electricity.perEntryKwh * rate) })
     }
     const opt = (v) => (v === null || v === undefined || v === '' ? null : Number(v))
     electricity = { inputMode: e.inputMode || 'kwh', billAmount: opt(e.billAmount), ratePerKwh: opt(e.ratePerKwh), acHours: opt(e.acHours), fanHours: opt(e.fanHours) }
@@ -441,9 +463,16 @@ function validActivity(body, today) {
     throw fail(400, 'VALIDATION', { field: 'type' })
   }
   if (!(quantity > 0)) throw fail(400, 'VALIDATION', { field: 'quantity' })
+  const perEntry = { transport: LIMITS.transport.perTripKm, electricity: LIMITS.electricity.perEntryKwh, food: LIMITS.food.perEntryMeals }[category]
+  if (quantity > perEntry && !(category === 'electricity' && body.electricity?.inputMode === 'bill')) {
+    throw fail(400, 'VALIDATION', { field: 'quantity', rule: 'max', max: perEntry })
+  }
 
   const trips = category === 'transport' ? Number(body.trips) || 1 : undefined
   if (category === 'transport' && (trips < 1 || trips > 20)) throw fail(400, 'VALIDATION', { field: 'trips' })
+  if (category === 'transport' && quantity * trips > LIMITS.transport.total) {
+    throw fail(400, 'VALIDATION', { field: 'trips', rule: 'max', max: Math.max(1, Math.floor(LIMITS.transport.total / quantity)) })
+  }
 
   return { category, type: category === 'electricity' ? 'grid' : body.type, date: body.date, quantity, trips, ...(electricity && { electricity }) }
 }
@@ -500,7 +529,9 @@ export async function mockApi(path, { method = 'GET', body, query = {} } = {}) {
     return { items: list.slice(0, Number(query.limit) || 40), total: list.length, last30Kg: lastDaysKg(list, today, 30) }
   }
   if (path === '/activities' && method === 'POST') {
-    const a = makeActivity(db, validActivity(body, today))
+    const input = validActivity(body, today)
+    checkPeriodTotal(db.activities, input)
+    const a = makeActivity(db, input)
     db.activities.push(a)
     save(db)
     return { activity: a }
@@ -526,7 +557,9 @@ export async function mockApi(path, { method = 'GET', body, query = {} } = {}) {
     }
     if (method === 'PUT') {
       const old = db.activities[i]
-      const updated = { ...old, ...validActivity({ ...body, category: old.category }, today), updatedAt: new Date().toISOString() }
+      const input = validActivity({ ...body, category: old.category }, today)
+      checkPeriodTotal(db.activities, input, old.id)
+      const updated = { ...old, ...input, updatedAt: new Date().toISOString() }
       updated.emissionKg = emissionOf(updated)
       db.activities[i] = updated
       save(db)

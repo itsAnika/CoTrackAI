@@ -159,3 +159,18 @@ Tests:
 Results on 25 Dec 2026, on a local test database: `rulesCheck` 33 passed; `insightsCheck` 46 passed with the ML service, and 45 passed (no direct ML comparison) with the ML service asleep (timeout), unreachable and not configured; 0 failed.
 
 **Atlas (25 Dec 2026):** `insightsCheck` 46 passed, 0 failed against the real `coTrackAI` database, with the ML service. It used 2 new `task06.<number>.spike/.steady@example.com` accounts, which added 95 test records (2 users, 42 activities, 42 emission records, 4 monthly summaries, 1 goal, 2 forecasts, 1 anomaly, 1 recommendation); they are kept. A read-only fingerprint of all 10 collections before and after showed every existing record, index and validator unchanged. For that run the server was started with index creation turned off, so the Task 06 indexes listed below were not created yet.
+
+## Security pass (Task 07)
+The full ticked checklist, with how each point was checked, is in `docs/testing/SECURITY_CHECK.md`.
+
+- **CORS** (`src/middleware/cors.js`): only `CLIENT_ORIGIN` (the Vercel URL on Render, `http://localhost:5173` by default) gets `Access-Control-Allow-Origin` with credentials and approved preflights. Every other origin gets no CORS headers.
+- **Upper limits for activities** (`LIMITS` in `src/services/activities.js`; the client mock uses the same):
+  - transport: 1000 km per trip and per day;
+  - electricity: 3000 kWh per entry and per calendar month, with a bill of at most ৳100,000 and a rate of at most ৳50/kWh;
+  - food: 10 meals per entry and 30 per day.
+
+  Above a limit the server answers `400 VALIDATION` with `details` `{ field, rule: "max", max }` for one entry, or `{ field, rule: "total", period, max, used, unit }` for the day's or month's total. Saved activities are not changed.
+- **Emission-record writes** (after a create or edit, and the delete) now filter by `userId` as well as by the activity id.
+- **The ML service** refuses more than 2000 kg per category per week (`422`). The server then uses last week's total.
+- **Test:** `node scripts/task07/securityCheck.js [--production] [--origin <CLIENT_ORIGIN>] [--skip-rate-limit]` with the server running. It checks 90 points: headers and CORS, errors without stack traces, the CSRF header, `401` on every data endpoint without a session, the cookie flags, validation and the limits, two accounts against each other on every endpoint, and the login rate limit. It creates 2 `task07.<number>.a/.b@example.com` accounts.
+- **Results on 27 Dec 2026:** 90 passed, 0 failed, on a local test database (development mode, and production mode with the Vercel origin) and on Atlas. On Atlas, every existing record, index and validator was unchanged, apart from the insights of one account that was using the app at the same time. All indexes the models declare already exist in Atlas, including Task 06's and Task 08's.

@@ -67,6 +67,7 @@ const en = {
     max: (n) => `Enter ${n} or less.`,
     date: 'Enter a valid date.',
     invalid: 'This value is not valid.',
+    total: (max, unit, period) => `Too much: the limit is ${max} ${unit} per ${period === 'month' ? 'month' : 'day'} in total.`,
   },
   dashboard: {
     lead: 'Your carbon footprint for the last 30 days, and where it is heading.',
@@ -231,6 +232,7 @@ const bn = {
     max: (n) => `${n} বা তার কম লিখুন।`,
     date: 'একটি সঠিক তারিখ দিন।',
     invalid: 'এই মানটি সঠিক নয়।',
+    total: (max, unit, period) => `অনেক বেশি: ${period === 'month' ? 'মাসে' : 'দিনে'} মোট সীমা ${max} ${unit}।`,
   },
   dashboard: {
     lead: 'গত ৩০ দিনের কার্বন ফুটপ্রিন্ট এবং এটি কোন দিকে যাচ্ছে।',
