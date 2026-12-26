@@ -111,7 +111,7 @@ const en = {
   },
   notifications: { // (not in design)
     title: 'Notifications', lead: 'Alerts about spikes, your monthly goal and new tips, in one place.',
-    unread: 'Unread', markAll: 'Mark all as read', open: 'Open',
+    unread: 'Unread', markAll: 'Mark all as read', open: 'Open', new: 'New',
     // Task 05: real notifications from GET /api/notifications
     spikeTitle: (cat) => `${cat} spike this week`,
     goalExceeded: 'Monthly goal exceeded', goal80: "You've used 80% of your monthly goal",
@@ -240,7 +240,7 @@ const bn = {
   },
   notifications: {
     title: 'নোটিফিকেশন', lead: 'হঠাৎ বৃদ্ধি, মাসিক লক্ষ্য ও নতুন পরামর্শের সতর্কতা, এক জায়গায়।',
-    unread: 'অপঠিত', markAll: 'সব পঠিত হিসেবে চিহ্নিত করুন', open: 'খুলুন',
+    unread: 'অপঠিত', markAll: 'সব পঠিত হিসেবে চিহ্নিত করুন', open: 'খুলুন', new: 'নতুন',
     spikeTitle: (cat) => `এই সপ্তাহে ${cat} হঠাৎ বেড়েছে`,
     goalExceeded: 'মাসিক লক্ষ্য ছাড়িয়ে গেছে', goal80: 'মাসিক লক্ষ্যের ৮০% ব্যবহার হয়েছে',
     caughtUp: 'আপনার সব দেখা হয়ে গেছে।', caughtUpText: 'হঠাৎ বৃদ্ধি, লক্ষ্যের সতর্কতা ও নতুন পরামর্শ এখানে দেখা যাবে।',

@@ -25,7 +25,7 @@ function PillSwitch({ label, options, value, onChange }) {
             lang={o.lang}
             aria-pressed={active}
             onClick={() => onChange(o.value)}
-            className={cx('inline-flex min-h-[34px] cursor-pointer items-center rounded-full px-3 text-[13px] font-semibold', active ? 'bg-[#3b6b52] text-white' : 'text-[#5e6f66]')}
+            className={cx('inline-flex min-h-[34px] cursor-pointer items-center rounded-full px-3 text-[13px] font-semibold', active ? 'bg-[#3b6b52] text-white' : 'text-ink-2')}
           >
             {o.label}
           </button>
