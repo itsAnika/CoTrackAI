@@ -14,6 +14,8 @@ export const btn = (variant = 'primary', size = 'md', extra = '') => cx(btnBase,
 
 export const CATEGORY_CHIP = { transport: 'sage', electricity: 'sky', food: 'cream' }
 export const CAT_BG = { transport: 'bg-cat-transport', electricity: 'bg-cat-electricity', food: 'bg-cat-food' }
+/* Legend swatches for the weekly chart: colour + pattern (stripes / dots), so colour isn't the only signal (#51). */
+export const CAT_SWATCH = { transport: 'bg-cat-transport', electricity: 'bg-cat-electricity pat-stripes', food: 'bg-cat-food pat-dots' }
 
 export const inputCls =
   'min-h-[46px] w-full rounded-xl border border-line bg-canvas px-[14px] text-inherit transition-[border-color,box-shadow] duration-200 placeholder:text-[#757575] aria-[invalid=true]:border-danger'

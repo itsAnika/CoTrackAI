@@ -44,6 +44,6 @@ export const rangeCls = 'h-8 w-full accent-forest'
 // eslint-disable-next-line react-refresh/only-export-components
 export const CAT_LEGEND = (app) => [
   { label: app.categories.transport, color: 'bg-cat-transport' },
-  { label: app.categories.electricity, color: 'bg-cat-electricity' },
-  { label: app.categories.food, color: 'bg-cat-food' },
+  { label: app.categories.electricity, color: 'bg-cat-electricity pat-stripes' },
+  { label: app.categories.food, color: 'bg-cat-food pat-dots' },
 ]

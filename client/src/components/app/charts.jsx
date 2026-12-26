@@ -10,7 +10,7 @@ const AXIS_TEXT = { fontFamily: '"Inter", "Hind Siliguri", system-ui, sans-serif
 
 /* Stacked weekly bars: viewBox 0 -12 560 238, plot 34–560 × 0–200, 8 weeks. */
 export function WeeklyBars({ weeks, ariaLabel }) {
-  const { lang } = usePreferences()
+  const { lang, t } = usePreferences()
   const totals = weeks.map((w) => CATS.reduce((s, c) => s + w[c], 0))
   const maxTotal = Math.max(...totals, 0)
   const top = maxTotal > 0 ? Math.max(3, Math.ceil((maxTotal * 1.1) / 3) * 3) : 3
@@ -21,6 +21,15 @@ export function WeeklyBars({ weeks, ariaLabel }) {
 
   return (
     <svg viewBox="0 -12 560 238" role="img" aria-label={ariaLabel} style={{ width: '100%', height: 'auto', display: 'block' }}>
+      {/* Colour is not the only signal (#51): electricity bars are striped, food bars dotted, like the legend. */}
+      <defs>
+        <pattern id="pat-electricity" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="2" height="6" fill="white" opacity="0.6" />
+        </pattern>
+        <pattern id="pat-food" width="6" height="6" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="3" r="1.3" fill="white" opacity="0.75" />
+        </pattern>
+      </defs>
       {ticks.map((v) => {
         const y = 200 - v * scale
         return (
@@ -44,10 +53,20 @@ export function WeeklyBars({ weeks, ariaLabel }) {
               cursor -= h
               const height = Math.max(h - 2, 0.5)
               return (
-                <rect key={`${w.end}-${c}-${w[c]}`} x={x} y={y} width={barW} height={height} rx="5" fill={CAT_FILL[c]} opacity="0.82">
-                  <animate attributeName="height" from="0" to={height} dur=".7s" fill="freeze" />
-                  <animate attributeName="y" from="200" to={y} dur=".7s" fill="freeze" />
-                </rect>
+                <g key={`${w.end}-${c}-${w[c]}`}>
+                  {/* Hover tooltip: category and kg for this part of the bar */}
+                  <title>{`${t.app.categories[c]}: ${num(w[c], lang, 1)} kg`}</title>
+                  <rect x={x} y={y} width={barW} height={height} rx="5" fill={CAT_FILL[c]} opacity="0.82">
+                    <animate attributeName="height" from="0" to={height} dur=".7s" fill="freeze" />
+                    <animate attributeName="y" from="200" to={y} dur=".7s" fill="freeze" />
+                  </rect>
+                  {c !== 'transport' && (
+                    <rect x={x} y={y} width={barW} height={height} rx="5" fill={`url(#pat-${c})`}>
+                      <animate attributeName="height" from="0" to={height} dur=".7s" fill="freeze" />
+                      <animate attributeName="y" from="200" to={y} dur=".7s" fill="freeze" />
+                    </rect>
+                  )}
+                </g>
               )
             })}
             <text x={x + barW / 2} y="218" textAnchor="middle" style={AXIS_TEXT}>

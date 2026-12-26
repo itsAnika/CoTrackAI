@@ -14,6 +14,7 @@ const en = {
     mainNav: 'Main navigation', signOut: 'Sign out', app: 'App /',
     goalMini: 'This month vs goal',
     goalMiniNone: (kg) => `${kg} kg CO₂e · no goal set`, // (not in design)
+    goalMiniError: "Couldn't load this month's total", // #48
     goalMiniOf: (used, target) => `${used} of ${target} kg CO₂e`,
   },
   titles: {
@@ -74,11 +75,14 @@ const en = {
     recent: 'Recent activity', insights: 'AI insights', ai: 'AI', openInsights: 'Open insight panel',
     artTitle: 'Your month at a glance', artText: 'Totals, trends and progress in one place.',
     // (not in design)
-    noLastMonth: 'First month of tracking', noGoal: 'No goal set yet', noForecast: 'Available in a later phase',
+    noLastMonth: 'First month of tracking', noGoal: 'No goal set yet', noForecast: 'Log activities to see a forecast',
     noTarget: 'No goal', usedNoTarget: (used) => `${used} kg used this month · set a goal to compare`,
     setGoal: 'Set goal', noTop: 'No data yet',
     emptyTitle: 'Start tracking', emptyText: 'Add your first trip, electricity reading or meal and your dashboard fills in automatically.',
-    insightsSoonT: 'AI insights are on the way', insightsSoonS: 'Forecasts, anomaly alerts and ranked actions will appear here in a later phase.',
+    insightsSoonT: 'No insights yet', insightsSoonS: 'Log a few activities and your spikes, top source and best tip will appear here.',
+    insSpike: 'Spike this week', insNoSpike: 'No spikes this week', insNoSpikeS: 'Your latest week looks normal.',
+    insTop: (name) => `Top source this month: ${name}`, insTopS: (kg, p) => `${kg} kg · ${p}% of this month`,
+    insTip: 'Best next action', insTipS: (kg) => `Saves about ${kg} kg CO₂e`,
   },
   transport: {
     lead: 'Record a trip. We multiply distance and trips by the factor for your transport mode.',
@@ -166,6 +170,7 @@ const bn = {
     mainNav: 'প্রধান নেভিগেশন', signOut: 'সাইন আউট', app: 'অ্যাপ /',
     goalMini: 'এই মাস বনাম লক্ষ্য',
     goalMiniNone: (kg) => `${kg} কেজি CO₂e · লক্ষ্য ঠিক করা হয়নি`,
+    goalMiniError: 'এই মাসের মোট লোড করা যায়নি',
     goalMiniOf: (used, target) => `${target} কেজির মধ্যে ${used} কেজি CO₂e`,
   },
   titles: {
@@ -224,11 +229,14 @@ const bn = {
     usedOf: (used, target) => `${target} কেজি লক্ষ্যের মধ্যে ${used} কেজি ব্যবহৃত`,
     recent: 'সাম্প্রতিক কার্যক্রম', insights: 'এআই ইনসাইট', ai: 'এআই', openInsights: 'ইনসাইট প্যানেল খুলুন',
     artTitle: 'এক নজরে আপনার মাস', artText: 'মোট, প্রবণতা ও অগ্রগতি এক জায়গায়।',
-    noLastMonth: 'ট্র্যাকিংয়ের প্রথম মাস', noGoal: 'এখনো লক্ষ্য ঠিক করা হয়নি', noForecast: 'পরবর্তী ধাপে চালু হবে',
+    noLastMonth: 'ট্র্যাকিংয়ের প্রথম মাস', noGoal: 'এখনো লক্ষ্য ঠিক করা হয়নি', noForecast: 'পূর্বাভাস দেখতে কার্যক্রম লিখুন',
     noTarget: 'লক্ষ্য নেই', usedNoTarget: (used) => `এই মাসে ${used} কেজি ব্যবহৃত · তুলনার জন্য লক্ষ্য ঠিক করুন`,
     setGoal: 'লক্ষ্য ঠিক করুন', noTop: 'এখনো ডেটা নেই',
     emptyTitle: 'ট্র্যাকিং শুরু করুন', emptyText: 'আপনার প্রথম যাত্রা, বিদ্যুৎ রিডিং বা খাবার যোগ করুন, ড্যাশবোর্ড নিজে থেকেই পূর্ণ হবে।',
-    insightsSoonT: 'এআই ইনসাইট আসছে', insightsSoonS: 'পূর্বাভাস, অস্বাভাবিকতার সতর্কতা ও সাজানো পদক্ষেপ পরবর্তী ধাপে এখানে দেখা যাবে।',
+    insightsSoonT: 'এখনো কোনো ইনসাইট নেই', insightsSoonS: 'কয়েকটি কার্যক্রম লিখুন, তাহলে এখানে হঠাৎ বৃদ্ধি, প্রধান উৎস ও সেরা পরামর্শ দেখা যাবে।',
+    insSpike: 'এই সপ্তাহে হঠাৎ বৃদ্ধি', insNoSpike: 'এই সপ্তাহে কোনো হঠাৎ বৃদ্ধি নেই', insNoSpikeS: 'আপনার সর্বশেষ সপ্তাহ স্বাভাবিক দেখাচ্ছে।',
+    insTop: (name) => `এই মাসের প্রধান উৎস: ${name}`, insTopS: (kg, p) => `${kg} কেজি · এই মাসের ${p}%`,
+    insTip: 'পরবর্তী সেরা পদক্ষেপ', insTipS: (kg) => `প্রায় ${kg} কেজি CO₂e সাশ্রয়`,
   },
   transport: {
     lead: 'একটি যাত্রা রেকর্ড করুন। দূরত্ব ও যাত্রার সংখ্যাকে আপনার বাহনের ফ্যাক্টর দিয়ে গুণ করা হয়।',

@@ -86,10 +86,11 @@ export function CardSub({ as: Tag = 'div', children, className = '' }) {
 /* ---------- stats ---------- */
 const statTone = { surface: 'bg-surface', lav: 'bg-lav-50', cream: 'bg-cream', sage: 'bg-sage-50' }
 export function Stat({ tone = 'surface', icon, label, value, unit, valueText, delta, deltaTone = 'muted', flat = false, border = false }) {
-  const deltaCls = { muted: 'text-muted', up: 'text-danger', down: 'text-forest', lav: 'text-lav-500' }[deltaTone]
+  const deltaCls = { muted: tone === 'lav' ? 'text-ink-2' : 'text-muted', up: 'text-danger', down: 'text-forest', lav: 'text-lav-700' }[deltaTone]
   return (
     <div className={cx('rounded-[20px] p-[18px]', flat ? 'shadow-none' : 'shadow-card', border && 'border border-line', statTone[tone])}>
-      <div className="flex items-center gap-2 text-[13px] text-muted">
+      {/* On lavender cards the grey label is too faint (#49), so it uses the darker ink-2. */}
+      <div className={cx('flex items-center gap-2 text-[13px]', tone === 'lav' ? 'text-ink-2' : 'text-muted')}>
         {icon && <Svg name={icon} size={16} className="flex-[0_0_16px]" />}
         {label}
       </div>
@@ -110,7 +111,7 @@ export function Stat({ tone = 'surface', icon, label, value, unit, valueText, de
 const chipTone = {
   sage: 'bg-sage-50 text-forest-deep',
   coral: 'bg-coral-50 text-coral-700',
-  lav: 'bg-lav-50 text-lav-500',
+  lav: 'bg-lav-50 text-lav-700',
   sky: 'bg-sky-50 text-sky-700',
   cream: 'bg-cream-200 text-cream-700',
 }

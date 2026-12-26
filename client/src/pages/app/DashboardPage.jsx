@@ -6,7 +6,7 @@ import { Donut, WeeklyBars } from '../../components/app/charts'
 import {
   Bar, BtnLink, Card, CardHead, CardSub, CardTitle, Chip, IconTile, Legend, Li, LiEnd, LiSub, LiTitle, List, Notice, PageHead, Stat, Svg,
 } from '../../components/app/ui'
-import { CAT_BG } from '../../components/app/styles'
+import { CAT_BG, CAT_SWATCH } from '../../components/app/styles'
 import { usePreferences } from '../../context/PreferencesContext'
 import { activityIcon, activityTitle, CATEGORY_TONE } from '../../lib/activity'
 import { dayShort, localize, num } from '../../lib/format'
@@ -25,14 +25,17 @@ export default function DashboardPage() {
   const app = t.app
   const d = app.dashboard
   const { version } = useAppData()
-  const { data, error } = useApi('/dashboard', { query: { today: localToday() } }, version)
+  const { data, error, loading } = useApi('/dashboard', { query: { today: localToday() } }, version)
+  // While loading, cards show "—" with no text; "No goal set yet" etc. only once the data has arrived (#47).
+  const waiting = !data
 
-  const legend = CATS.map((c) => ({ label: app.categories[c], color: CAT_BG[c] }))
+  const legend = CATS.map((c) => ({ label: app.categories[c], color: CAT_SWATCH[c] }))
   const kg = app.units.kg
   const goal = data?.goal ?? null
   const saved = data?.insights?.recommendationStats ?? null // { completed, savedKg }
+  const ins = data?.insights ?? null // AI insights preview for the card at the bottom
 
-  let monthDelta = { text: d.noLastMonth, tone: 'muted' }
+  let monthDelta = { text: waiting ? ' ' : d.noLastMonth, tone: 'muted' }
   if (data?.lastMonth.hasData && data.lastMonth.totalKg > 0) {
     const pct = Math.round(((data.thisMonth.totalKg - data.lastMonth.totalKg) / data.lastMonth.totalKg) * 100)
     monthDelta = pct >= 0
@@ -52,6 +55,7 @@ export default function DashboardPage() {
           </BtnLink>
         }
       />
+      {loading && !data && <p role="status" className="m-0 text-[13.5px] text-muted">{app.common.loading}</p>}
       {error && <Notice kind="error">{errorText(error, app)}</Notice>}
 
       {/* 2 × 2 cards, and 4 in a row only when the content area itself is wide (≥ 1024 px),
@@ -62,19 +66,19 @@ export default function DashboardPage() {
         {goal ? (
           <Stat icon="target" label={d.target} value={kgWhole(goal.targetKg, lang)} unit={kg} delta={goal.reductionPct > 0 ? d.targetBelow(num(Math.round(goal.reductionPct), lang, 0)) : ' '} />
         ) : (
-          <Stat icon="target" label={d.target} value="—" delta={d.noGoal} />
+          <Stat icon="target" label={d.target} value="—" delta={waiting ? ' ' : d.noGoal} />
         )}
         {data?.forecast ? (
           <Stat tone="lav" icon="trend" label={d.forecast} value={kgWhole(data.forecast.predictedKg, lang)} unit={kg} delta={d.forecastBase(kgWhole(data.forecast.baselineKg, lang))} deltaTone="lav" />
         ) : (
-          <Stat tone="lav" icon="trend" label={d.forecast} value="—" delta={d.noForecast} deltaTone="lav" />
+          <Stat tone="lav" icon="trend" label={d.forecast} value="—" delta={waiting ? ' ' : d.noForecast} deltaTone="lav" />
         )}
         <Stat
           tone="cream"
           icon="bolt"
           label={d.top}
           valueText={data?.topCategory ? app.categories[data.topCategory.category] : '—'}
-          delta={data?.topCategory ? d.ofMonth(num(Math.round(data.topCategory.share * 100), lang, 0)) : d.noTop}
+          delta={data?.topCategory ? d.ofMonth(num(Math.round(data.topCategory.share * 100), lang, 0)) : waiting ? ' ' : d.noTop}
         />
         {/* Task 10: kg saved by tips marked as done (Recommendations page). Full width under the 4 cards. */}
         <Link to={APP_ROUTES.recommendations} className="col-span-2 text-ink no-underline @5xl:col-span-4">
@@ -82,9 +86,9 @@ export default function DashboardPage() {
             tone="sage"
             icon="leaf"
             label={d.saved}
-            value={num(saved?.savedKg ?? 0, lang, 1)}
-            unit={kg}
-            delta={saved?.completed ? d.savedFrom(num(saved.completed, lang, 0), saved.completed) : d.savedNone}
+            value={waiting ? '—' : num(saved?.savedKg ?? 0, lang, 1)}
+            unit={waiting ? undefined : kg}
+            delta={waiting ? ' ' : saved?.completed ? d.savedFrom(num(saved.completed, lang, 0), saved.completed) : d.savedNone}
             deltaTone="down"
           />
         </Link>
@@ -214,14 +218,45 @@ export default function DashboardPage() {
             <CardTitle>{d.insights}</CardTitle>
             <Chip tone="lav">{d.ai}</Chip>
           </CardHead>
+          {/* Real AI insights preview from GET /api/dashboard (newest spike, top source, best tip) */}
           <List>
-            <Li surface>
-              <IconTile tone="lav" icon="trend" />
-              <div>
-                <LiTitle>{d.insightsSoonT}</LiTitle>
-                <LiSub>{d.insightsSoonS}</LiSub>
-              </div>
-            </Li>
+            {!ins || ins.weeksOfData === 0 ? (
+              <Li surface>
+                <IconTile tone="lav" icon="trend" />
+                <div className="min-w-0">
+                  <LiTitle>{waiting ? app.common.loading : d.insightsSoonT}</LiTitle>
+                  {!waiting && <LiSub>{d.insightsSoonS}</LiSub>}
+                </div>
+              </Li>
+            ) : (
+              <>
+                <Li surface>
+                  <IconTile tone={ins.latestAnomaly ? 'coral' : 'forest'} icon="alert" />
+                  <div className="min-w-0">
+                    <LiTitle>{ins.latestAnomaly ? d.insSpike : d.insNoSpike}</LiTitle>
+                    <LiSub>{ins.latestAnomaly ? ins.latestAnomaly.explanation : d.insNoSpikeS}</LiSub>
+                  </div>
+                </Li>
+                {ins.topContributor && (
+                  <Li surface>
+                    <IconTile tone={ins.topContributor.category} icon={activityIcon({ category: ins.topContributor.category, type: ins.topContributor.activity })} />
+                    <div className="min-w-0">
+                      <LiTitle>{d.insTop(app.types[ins.topContributor.activity] ?? ins.topContributor.activity)}</LiTitle>
+                      <LiSub>{d.insTopS(num(ins.topContributor.kg, lang, 1), num(ins.topContributor.percent, lang, 0))}</LiSub>
+                    </div>
+                  </Li>
+                )}
+                {ins.topTip && (
+                  <Li surface>
+                    <IconTile tone="lav" icon="leaf" />
+                    <div className="min-w-0">
+                      <LiTitle>{d.insTip}: {ins.topTip.title}</LiTitle>
+                      <LiSub>{d.insTipS(num(ins.topTip.estSavingKg, lang, 1))}</LiSub>
+                    </div>
+                  </Li>
+                )}
+              </>
+            )}
           </List>
           <BtnLink to={APP_ROUTES.insights} variant="ghostSurface" size="sm" className="mt-[14px]">
             {d.openInsights}
