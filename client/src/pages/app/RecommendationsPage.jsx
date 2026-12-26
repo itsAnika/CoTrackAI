@@ -1,16 +1,18 @@
 /*
- * Recommendations page (Rajani, Task 05).
+ * Recommendations page (Rajani, Tasks 05 + 06).
  * Ranked tips from GET /api/insights: lower-emission swaps for what you logged in the last 30 days,
  * with saving = quantity × (old factor − new factor), biggest saving first.
- * The "mark as completed" tick is activated in Task 06; until then it keeps its "later phase" note.
+ * Task 06: ticking a tip calls PATCH /api/recommendations/:id { status: "completed" }; the tip leaves the list,
+ * the rest are ranked again and the "Saved by completed actions" total goes up.
  * Works the same with the mock (VITE_USE_MOCK not 'false') and with the real API.
  */
 import { useState } from 'react'
-import { localToday } from '../../api/client'
+import { api, localToday } from '../../api/client'
 import { AppPage, useAppData } from '../../components/app/AppLayout'
 import { APP_ROUTES } from '../../components/app/appRoutes'
-import { Rank, useInactive, usePreview } from '../../components/app/preview'
+import { Rank, usePreview } from '../../components/app/preview'
 import { BtnLink, Card, CardHead, CardSub, CardTitle, IconTile, List, Notice, PageHead, Stat, Svg } from '../../components/app/ui'
+import { useAuth } from '../../context/AuthContext'
 import { activityIcon, CATEGORY_TONE } from '../../lib/activity'
 import { num } from '../../lib/format'
 import { errorText, useApi } from '../../lib/useApi'
@@ -20,13 +22,39 @@ export default function RecommendationsPage() {
   const r = pv.recs
   const kg = app.units.kg
   // `version` changes when an activity is saved, so the tips are worked out again.
-  const { version } = useAppData()
+  const { version, refresh } = useAppData()
+  const { sessionEnded } = useAuth()
   const { data, error, loading } = useApi('/insights', { query: { today: localToday() } }, version)
-  const [done, setDone] = useState([])
-  const inactive = useInactive()
+  // After "mark as done" we show the server's re-ranked list straight away, until /insights is fetched again.
+  const [after, setAfter] = useState(null) // { base, recommendations, stats }
+  const [busyId, setBusyId] = useState(null) // the tip being saved
+  const [message, setMessage] = useState(null) // { kind: 'ok' | 'error', text }
 
-  const tips = data?.recommendations ?? []
-  const stats = data?.recommendationStats
+  const fresh = after && after.base === data
+  const tips = fresh ? after.recommendations : data?.recommendations ?? []
+  const stats = fresh ? after.stats : data?.recommendationStats
+
+  async function markDone(t) {
+    setBusyId(t.id)
+    setMessage(null)
+    try {
+      const res = await api(`/recommendations/${encodeURIComponent(t.id)}`, { method: 'PATCH', body: { status: 'completed' } })
+      setAfter({ base: data, recommendations: res.recommendations, stats: res.stats })
+      setMessage({ kind: 'ok', text: r.markedDone(tipTitle(t, r), num(t.estSavingKg, lang, 1)) })
+      refresh() // the sidebar, dashboard and notifications use the tips too
+    } catch (err) {
+      if (err.status === 401) sessionEnded()
+      if (err.status === 404) {
+        // The tip no longer exists (e.g. it changed after new activities): show the current list.
+        setMessage({ kind: 'error', text: r.gone })
+        refresh()
+      } else {
+        setMessage({ kind: 'error', text: errorText(err, app) })
+      }
+    } finally {
+      setBusyId(null)
+    }
+  }
 
   return (
     <AppPage art="app-recommendations" artTitle={r.artTitle} artText={r.artText}>
@@ -64,7 +92,7 @@ export default function RecommendationsPage() {
           </div>
         )}
 
-        {inactive.note && <div className="mb-3">{inactive.note}</div>}
+        {message && <div className="mb-3"><Notice kind={message.kind}>{message.text}</Notice></div>}
         <List>
           {tips.map((t) => (
             <div key={t.id} className="flex items-center gap-4 rounded-[18px] border border-line bg-surface p-4 transition-all duration-300">
@@ -86,8 +114,9 @@ export default function RecommendationsPage() {
                 <input
                   type="checkbox"
                   className="size-5 accent-forest"
-                  checked={done.includes(t.id)}
-                  onChange={() => { setDone((d) => (d.includes(t.id) ? d.filter((x) => x !== t.id) : [...d, t.id])); inactive.onClick() }}
+                  checked={busyId === t.id}
+                  disabled={busyId !== null}
+                  onChange={() => markDone(t)}
                 />
                 <span className="sr-only">{r.mark}</span>
               </label>

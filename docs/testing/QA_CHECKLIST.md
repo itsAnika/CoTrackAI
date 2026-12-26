@@ -11,7 +11,7 @@ Manual test checklist for **every page** of the app (all 18 pages in [SRS §3.7]
 
 | Run | Tester | Date | Environment | Result |
 |---|---|---|---|---|
-| Run 1 | Rajani (with Claude Code, automated in Edge) | 2026-12-24 | Local, **mock mode on** (`http://localhost:5174`), laptop width 1280 px; GEN-02 at 375 px | **72 Pass · 1 Fail · 5 N/A** of 78 |
+| Run 1 | Rajani (with Claude Code, automated in Edge) | 2026-12-24 | Local, **mock mode on** (`http://localhost:5174`), laptop width 1280 px; GEN-02 at 375 px | **75 Pass · 1 Fail · 5 N/A** of 81 (WHAT-02 – WHAT-04 added and run on 2026-12-26, Task 06) |
 | Run 2 | Asma | | Deployed site, real API, fresh account | |
 
 ---
@@ -142,6 +142,9 @@ These pages show **sample data** on purpose. Check that they load, show the prev
 | ANOM-02 | Click **See actions that help**; go back and click **View records**. | They open **Recommendations** and **Activity history**. | ✅ Pass | | |
 | REC-01 | Open **Recommendations**. | Preview notice and a numbered list of actions with their savings. | ✅ Pass | | |
 | WHAT-01 | Open **What-If simulator** and move the first slider. | Preview notice; 3 sliders; the value next to the slider changes as it moves. (The Before/After figures are fixed sample numbers until Task 06.) | ✅ Pass | | |
+| WHAT-02 | *(Task 06 simulator check, by hand)* Fresh account: log **Car, 20 km, 1 trip**. Open **What-If simulator**, pick that car trip, choose **Bus**, click **Compare**. | By hand: before 20 × 0.153 = **3.06**; after 20 × 0.015161 = 0.30322 → **0.3**; saving 3.06 − 0.30 = **2.76** (2.76 ÷ 3.06 = 90.2%). The page shows **Before (Car) 3.06 kg**, **After (Bus) 0.3 kg** and **You would avoid −2.76 kg (90.2%)**. | ✅ Pass | | |
+| WHAT-03 | *(Task 06 simulator check, by hand)* Same account: log **Beef, 2 meals**. In What-If, pick it, choose **Vegetarian**, click **Compare**. | By hand: before 2 × 8.4384 = 16.8768 → **16.88**; after 2 × 0.5337 = 1.0674 → **1.07**; saving 16.88 − 1.07 = **15.81** (93.7%). The page shows **16.88 kg**, **1.07 kg** and **−15.81 kg (93.7%)**. | ✅ Pass | | |
+| WHAT-04 | *(Task 06 simulator check)* After WHAT-02 and WHAT-03, open **Activity history** and the **Dashboard**. | **The original activity is unchanged:** History still shows Car 20 km **3.06** kg and Beef 2 meals **16.88** kg, there are still 2 entries, and the Dashboard's "This month" total is the same as before the simulations. The simulator only compares; it never edits or saves over your activity. | ✅ Pass | | |
 | REP-01 | Open **Monthly report** and click **Download PDF**. | Preview notice; the message **"This feature will be activated in a later phase."** | ✅ Pass | | |
 | NOTIF-01 | Open **Notifications**, click **Mark all as read**. | Preview notice; the **unread** counter disappears and the button becomes disabled. | ✅ Pass | | |
 | NOTIF-02 | Click **Open** on the first notification. | Its page opens (e.g. Anomalies). | ✅ Pass | | |
@@ -174,7 +177,7 @@ These pages show **sample data** on purpose. Check that they load, show the prev
 | Forecast | `/forecast` | FORE-01 |
 | Anomalies | `/anomalies` | ANOM-01, ANOM-02 |
 | Recommendations | `/recommendations` | REC-01 |
-| What-If simulator | `/what-if` | WHAT-01 |
+| What-If simulator | `/what-if` | WHAT-01 – WHAT-04 |
 | Monthly goal | `/goal` | GOAL-01 – GOAL-05 |
 | Monthly report | `/report` | REP-01 |
 | Emission factors | `/factors` | FACT-01 – FACT-04 |
@@ -184,7 +187,7 @@ These pages show **sample data** on purpose. Check that they load, show the prev
 The calculations behind the expected kg values are worked out by hand in [calculation_tests.md](calculation_tests.md).
 
 ## Run 1 notes
-- **Result:** 72 of 78 checks passed, 1 failed, 5 were not possible in mock mode. No JavaScript errors appeared in the browser during the run.
+- **Result:** 72 of 78 checks passed, 1 failed, 5 were not possible in mock mode (2026-12-24). The 3 simulator checks WHAT-02 – WHAT-04 were added in Task 06 and passed on 2026-12-26, in mock mode and against the real API (on the real API the simulation saved a `simulation_runs` record and the activity and month total were exactly the same afterwards). No JavaScript errors appeared in the browser during the run.
 - **How it was run:** every check was performed in Microsoft Edge by a Playwright script that clicks and types like a user, against a second local copy of the app started with `VITE_USE_MOCK=true` (port 5174). `client/.env` was not changed. Each result was then checked against the expected text above.
 - **❌ GEN-02 (Activity history at 375 px, issue [#30](https://github.com/itsAnika/CoTrackAI/issues/30)):** the page can be dragged about 270 px sideways into empty space. Cause: the table's "Actions" heading contains a screen-reader-only label (`sr-only`, which uses `position: absolute`). The table's scroll box (`overflow-x-auto`) is not `position: relative`, so the hidden label escapes the box and widens the page. Likely fix (History page owner): add `relative` to the table wrapper. Dashboard and Transport fit correctly.
 - **➖ N/A in mock mode:** AUTH-05, AUTH-07, ELEC-05, FOOD-03 need the real server (mock mode accepts any password and checks fewer limits); DASH-06 needs a local server that can be stopped. Run them in Run 2 or locally with the real API.
