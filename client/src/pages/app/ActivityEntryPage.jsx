@@ -56,6 +56,7 @@ function fieldErrorText(details, app, lang) {
     case 'min': return details.min === undefined ? f.date : f.min(num(details.min, lang, 2))
     case 'max': return details.max === undefined ? f.invalid : f.max(num(details.max, lang, 2))
     case 'date': return f.date
+    case 'total': return f.total(num(details.max, lang, 2), app.units[details.unit] ?? details.unit, details.period)
     default: return f.invalid
   }
 }

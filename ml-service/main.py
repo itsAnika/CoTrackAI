@@ -26,7 +26,10 @@ from features import FEATURES, LAGS, feature_row, week_total
 
 MODEL_FILE = Path(os.environ.get("MODEL_FILE", Path(__file__).parent / "model" / "forecast_model.joblib"))
 BASELINE_VERSION = "baseline-last-week"
-MAX_KG = 100_000  # per category per week; anything above is a data error
+# Task 07: per category per week. The server's activity limits (1000 km of travel a day, 3000 kWh a month,
+# 30 meals a day) give at most about 1860 kg in one category in one week, so real data always fits;
+# anything above 2000 kg is a data error and gets a 422 (the server then uses the baseline).
+MAX_KG = 2_000
 
 
 def load_model(path=MODEL_FILE):
