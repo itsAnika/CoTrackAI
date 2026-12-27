@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://cotrack-ai-server.onrender.com/api/$1" },
+    { "source": "/api/(.*)", "destination": "https://cotrack-ai-server-sg.onrender.com/api/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
