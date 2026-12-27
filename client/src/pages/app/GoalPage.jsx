@@ -35,6 +35,7 @@ export default function GoalPage() {
   const [draft, setDraft] = useState(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState(null)
+  const [kgError, setKgError] = useState(false) // true = the kg limit is empty, too small or too big
 
   const goal = goalRes.data?.goal ?? null
   const dash = dashRes.data
@@ -46,12 +47,19 @@ export default function GoalPage() {
     ? { goalType: goal.goalType, pct: goal.goalType === 'percent' ? goal.goalValue : 15, kg: goal.goalType === 'kg_cap' ? String(goal.goalValue) : '' }
     : { goalType: canUsePercent ? 'percent' : 'kg_cap', pct: 15, kg: '' }
   const form = draft ?? saved
-  const change = (k, v) => { setDraft({ ...form, [k]: v }); setMessage(null) }
+  const change = (k, v) => { setDraft({ ...form, [k]: v }); setMessage(null); setKgError(false) }
 
   // The target the form would set, shown before saving.
   const previewTarget = form.goalType === 'percent' ? lastMonthKg * (1 - form.pct / 100) : Number(form.kg) || 0
 
   async function save() {
+    // A kg limit must be a number from 1 to 1,000,000 (the same range the form shows). Stop here if it isn't.
+    const kgValue = Number(form.kg)
+    if (form.goalType === 'kg_cap' && (form.kg === '' || !(kgValue >= 1) || kgValue > 1000000)) {
+      setKgError(true)
+      setMessage({ kind: 'error', text: app.errors.VALIDATION })
+      return
+    }
     setBusy(true)
     setMessage(null)
     try {
@@ -66,6 +74,7 @@ export default function GoalPage() {
     } catch (err) {
       if (err.status === 401) sessionEnded()
       const noBaseline = err.details?.rule === 'noBaseline'
+      if (err.details?.field === 'goalValue') setKgError(true)
       setMessage({ kind: 'error', text: noBaseline ? g.noBaseline : errorText(err, app) })
     } finally {
       setBusy(false)
@@ -118,7 +127,9 @@ export default function GoalPage() {
 
             {form.goalType === 'kg_cap' && (
               <Field id="gKg" label={g.kgLimit} hint={g.kgHint}>
-                <Input num id="gKg" type="number" min="1" step="1" value={form.kg} onChange={(e) => change('kg', e.target.value)} />
+                <Input num id="gKg" type="number" min="1" max="1000000" step="1" value={form.kg} onChange={(e) => change('kg', e.target.value)}
+                  aria-invalid={kgError ? 'true' : undefined} aria-describedby={kgError ? 'gKgErr' : undefined} />
+                {kgError && <span id="gKgErr" className="text-[12.5px] text-danger">{g.kgRange}</span>}
               </Field>
             )}
 
