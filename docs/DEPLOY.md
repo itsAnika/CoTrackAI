@@ -3,7 +3,7 @@
 | Part | Where | Address |
 |---|---|---|
 | Website (`client/`) | Vercel | https://co-track-ai.vercel.app |
-| API (`server/`) | Render (free Web Service) | https://cotrack-ai-server.onrender.com (reached through Vercel at `/api/...`) |
+| API (`server/`) | Render (free Web Service) | https://cotrack-ai-server-sg.onrender.com (reached through Vercel at `/api/...`) |
 | Database | MongoDB Atlas (free M0) | `coTrackAI` |
 
 **How they connect:** the browser only talks to the Vercel site. `client/vercel.json` forwards every `/api/...` request to the Render server, so the login cookie stays on the same website (no CORS needed). The server talks to MongoDB Atlas.
@@ -18,7 +18,8 @@
 
    | Field | Value |
    |---|---|
-   | Name | `cotrack-ai-server` |
+   | Name | `cotrack-ai-server-sg` |
+   | Region | **Singapore** (next to the Atlas database in Mumbai; Oregon made every page ~3× slower) |
    | Branch | `main` |
    | Root Directory | `server` |
    | Runtime | Node |
@@ -38,7 +39,7 @@
    | `ML_SERVICE_URL` | leave out until the ML service is deployed |
 
 5. **Create Web Service** and wait until the log says the server is listening.
-6. Check it: open `https://cotrack-ai-server.onrender.com/api/health`. It should show `{"ok":true,"db":"connected"}`.
+6. Check it: open `https://cotrack-ai-server-sg.onrender.com/api/health`. It should show `{"ok":true,"db":"connected"}`.
 
 ## 2. MongoDB Atlas (one time)
 
