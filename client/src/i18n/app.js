@@ -139,6 +139,11 @@ const en = {
     selectDivision: 'Select your division', saved: 'Profile saved.',
     confirmRestore: 'Replace all your recorded activities with the sample dataset? This cannot be undone.',
     restored: (n) => `Demo data restored: ${n} sample activities added.`,
+    // Field messages: say what is wrong, not only with a red border
+    nameRequired: 'Please enter your name.',
+    nameLength: (min, max) => `Your name needs ${min} to ${max} characters.`,
+    emailInvalid: 'Enter a valid email address, like name@example.com.',
+    householdRange: 'Enter a whole number from 1 to 20.',
   },
   goal: {
     title: 'Monthly reduction goal',
@@ -155,6 +160,7 @@ const en = {
     noBaseline: 'You logged nothing last month, so a % cut is not possible yet. Set a kg limit instead.',
     noGoal: 'No goal set for this month yet. Choose one above and save it.',
     noData: 'Nothing logged this month yet.',
+    kgRange: 'Enter a limit from 1 to 1,000,000 kg.',
   },
   factors: {
     title: 'Emission factor library',
@@ -301,6 +307,10 @@ const bn = {
     selectDivision: 'আপনার বিভাগ বেছে নিন', saved: 'প্রোফাইল সংরক্ষিত হয়েছে।',
     confirmRestore: 'আপনার সব রেকর্ড করা কার্যক্রম নমুনা ডেটাসেট দিয়ে প্রতিস্থাপন করবেন? এটি আর ফেরানো যাবে না।',
     restored: (n) => `ডেমো ডেটা পুনরুদ্ধার হয়েছে: ${n}টি নমুনা কার্যক্রম যোগ হয়েছে।`,
+    nameRequired: 'আপনার নাম লিখুন।',
+    nameLength: (min, max) => `নামে ${min} থেকে ${max}টি অক্ষর লাগবে।`,
+    emailInvalid: 'সঠিক ইমেইল ঠিকানা লিখুন, যেমন name@example.com।',
+    householdRange: '১ থেকে ২০ এর মধ্যে একটি পূর্ণ সংখ্যা লিখুন।',
   },
   goal: {
     title: 'মাসিক হ্রাসের লক্ষ্য',
@@ -316,6 +326,7 @@ const bn = {
     noBaseline: 'গত মাসে কিছু রেকর্ড করা হয়নি, তাই এখনো % কমানো সম্ভব নয়। এর বদলে কেজি সীমা ঠিক করুন।',
     noGoal: 'এই মাসের জন্য এখনো কোনো লক্ষ্য নেই। উপরে একটি বেছে নিয়ে সংরক্ষণ করুন।',
     noData: 'এই মাসে এখনো কিছু রেকর্ড করা হয়নি।',
+    kgRange: '১ থেকে ১০,০০,০০০ কেজির মধ্যে একটি সীমা লিখুন।',
   },
   factors: {
     title: 'নিঃসরণ ফ্যাক্টর লাইব্রেরি',

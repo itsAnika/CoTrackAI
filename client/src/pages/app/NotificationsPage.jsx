@@ -4,7 +4,7 @@
  *   - spikes in the latest week (type "anomaly"),
  *   - the monthly goal at 80% or more, or exceeded (type "goal"),
  *   - the #1 recommendation (type "tip").
- * "Read" is remembered in this browser only (localStorage), by each notification's stable id.
+ * "Read" is remembered in this browser only (localStorage), per account, by each notification's stable id.
  */
 import { useState } from 'react'
 import { localToday } from '../../api/client'
@@ -16,6 +16,7 @@ import {
   BtnLink, Card, CardHead, CardSub, CardTitle, Chip, IconTile, Li, LiEnd, LiSub, LiTitle, List, Notice, PageHead,
 } from '../../components/app/ui'
 import { dayLong } from '../../lib/format'
+import { useAuth } from '../../context/AuthContext'
 import { errorText, useApi } from '../../lib/useApi'
 
 /* What each notification type looks like and where "Open" goes. */
@@ -25,10 +26,11 @@ const KIND = {
   tip: { tone: 'transport', icon: 'list', to: APP_ROUTES.recommendations },
 }
 
-const READ_KEY = 'cotrack.notifications.read'
-const loadRead = () => {
+// One list per account, so two people using the same browser don't share "read" alerts.
+const readKey = (userId) => `cotrack.notifications.read.${userId || 'guest'}`
+const loadRead = (key) => {
   try {
-    return JSON.parse(localStorage.getItem(READ_KEY)) || []
+    return JSON.parse(localStorage.getItem(key)) || []
   } catch {
     return []
   }
@@ -38,7 +40,9 @@ export default function NotificationsPage() {
   const { app, pv, lang, L } = usePreview()
   const n = pv.notifications
   const { data, error } = useApi('/notifications', { query: { today: localToday() } })
-  const [read, setRead] = useState(loadRead)
+  const { user } = useAuth()
+  const READ_KEY = readKey(user?.id)
+  const [read, setRead] = useState(() => loadRead(READ_KEY))
 
   const items = (data?.notifications ?? []).filter((it) => KIND[it.type]) // ignore types this page doesn't know
   const unread = items.filter((it) => !read.includes(it.id)).length

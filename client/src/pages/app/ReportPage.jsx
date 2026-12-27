@@ -40,6 +40,15 @@ export default function ReportPage() {
   const today = localToday()
   const currentMonth = today.slice(0, 7) // "YYYY-MM"
   const [month, setMonth] = useState(currentMonth)
+  const [monthError, setMonthError] = useState(false) // true = the typed month is before 2000 or in the future
+
+  // Only ask the server for months it accepts; otherwise keep the report and explain the range.
+  function pickMonth(value) {
+    if (!value) return
+    const ok = value >= '2000-01' && value <= currentMonth
+    setMonthError(!ok)
+    if (ok) setMonth(value)
+  }
   const { data, error, loading } = useApi('/reports/monthly', { query: { month, today } })
   const report = data?.report
   const showing = report && report.month === month // hide the old month while the new one loads
@@ -82,8 +91,12 @@ export default function ReportPage() {
               value={month}
               max={currentMonth}
               min="2000-01"
-              onChange={(e) => e.target.value && setMonth(e.target.value)}
+              onChange={(e) => pickMonth(e.target.value)}
+              onFocus={() => setMonthError(false)} // trying again hides the old message
+              aria-invalid={monthError ? 'true' : undefined}
+              aria-describedby={monthError ? 'rMonthErr' : undefined}
             />
+            {monthError && <span id="rMonthErr" className="text-[12.5px] text-danger">{r.monthRange}</span>}
           </div>
           <CardSub>{r.printHint}</CardSub>
         </div>
