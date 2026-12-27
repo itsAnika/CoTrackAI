@@ -17,9 +17,9 @@
 3. Fill in:
 
    | Field | Value |
+   |---|---|
    | Name | `cotrack-ai-server-sg` |
    | Region | **Singapore** (next to the Atlas database in Mumbai; Oregon made every page ~3× slower) |
-   | Name | `cotrack-ai-server` |
    | Branch | `main` |
    | Root Directory | `server` |
    | Runtime | Node |
