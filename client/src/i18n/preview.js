@@ -52,7 +52,7 @@ const en = {
     how: 'How detection works',
     steps: [
       ['Learn your normal', 'Your earlier weeks (at least 4) give an average and a spread (standard deviation) for each category.'],
-      ['Flag the outliers', 'This week is a spike when it is above your average + 2 × the spread.'],
+      ['Flag the outliers', 'This week is a spike when it is above your average + 2 × the spread, and more than 20% and 1 kg above your average.'],
       ['Explain the cause', 'We show how much higher it was and which activity it mostly came from.'],
     ],
     artTitle: 'Spot the unusual', artText: 'We explain what changed and by how much.',
@@ -185,7 +185,7 @@ const bn = {
     how: 'শনাক্তকরণ যেভাবে কাজ করে',
     steps: [
       ['আপনার স্বাভাবিক ধরন শেখা', 'আগের সপ্তাহগুলো (অন্তত ৪টি) থেকে প্রতিটি ক্যাটাগরির গড় ও বিস্তার (স্ট্যান্ডার্ড ডেভিয়েশন) বের হয়।'],
-      ['ব্যতিক্রম চিহ্নিত করা', 'এই সপ্তাহ গড় + ২ × বিস্তারের বেশি হলে তা অস্বাভাবিক বৃদ্ধি।'],
+      ['ব্যতিক্রম চিহ্নিত করা', 'এই সপ্তাহ গড় + ২ × বিস্তারের বেশি এবং গড়ের চেয়ে ২০% ও ১ কেজির বেশি হলে তা অস্বাভাবিক বৃদ্ধি।'],
       ['কারণ ব্যাখ্যা করা', 'কতটা বেশি হয়েছে আর মূলত কোন কার্যক্রম থেকে, আমরা তা দেখাই।'],
     ],
     artTitle: 'অস্বাভাবিকতা খুঁজে নিন', artText: 'কী ও কতটা বদলেছে, আমরা ব্যাখ্যা করি।',

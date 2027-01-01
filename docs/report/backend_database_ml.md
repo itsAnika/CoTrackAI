@@ -37,7 +37,7 @@ All 23 endpoints follow the same pattern: routes in `server/src/routes/`, logic 
 | Factors | list | The 13 active, source-referenced Bangladesh factors |
 | Dashboard | dashboard | This month and last month, category breakdown, 8-week trend, recent entries, goal, forecast and an insights preview, in one call |
 | Goal | get/set this month's goal | A percentage cut from last month, or a kg cap; progress and status worked out on every call |
-| Insights | insights, notifications | Forecast (ML), spikes (mean + 2 × std rule), top contributors, ranked tips; notifications built on the fly |
+| Insights | insights, notifications | Forecast (ML), spikes (above the highest of mean + 2 × std, 1.2 × mean and mean + 1 kg), top contributors, ranked tips; notifications built on the fly |
 | Planner | simulations, mark tip as done, monthly report | What-If saving, total saved from completed tips, all data for the printable report |
 
 ### Security
@@ -128,7 +128,7 @@ The ML service exposes `GET /health` and `POST /forecast`. The API server sends 
 - Ten invented households cannot represent real behaviour such as travel, guests or power cuts.
 - The app stores whole-household electricity while the dataset divides it by household size, so real totals can lie outside the training range.
 - New users need 4 weeks of data before the model is used.
-- With perfectly regular weeks (such as the demo data), the spike rule's standard deviation is 0, so even a small increase is reported as a spike; a minimum increase would fix this.
+- The spike rule also needs more than 20% and more than 1 kg above the usual week. Without that, perfectly regular weeks (such as the demo data) have a standard deviation of 0 and even a 5% increase was reported as a spike. The cost: smaller rises in very steady households are not flagged.
 
 ### Future work
-Collect real, consented user data and retrain on it; add a second year for seasonality; compare with a simple seasonal model; give the spike rule a minimum increase; and show a forecast range rather than a single number.
+Collect real, consented user data and retrain on it; add a second year for seasonality; compare with a simple seasonal model; and show a forecast range rather than a single number.

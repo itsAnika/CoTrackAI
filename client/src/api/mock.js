@@ -207,7 +207,9 @@ const CAT_NAME = { transport: 'Transport', electricity: 'Electricity', food: 'Fo
 const PHRASE = { walk: 'walking', cycle: 'cycling', rickshaw: 'rickshaw trips', cng: 'CNG auto-rickshaw trips', bus: 'bus trips', metro: 'metro trips', motorbike: 'motorbike trips', car: 'car trips', beef: 'beef meals', chicken: 'chicken meals', fish: 'fish meals', veg: 'vegetable meals' }
 const kg1 = (n) => (Math.round(n * 10) / 10).toFixed(1)
 
-// Spike: the latest week is above mean + 2 × std of the previous weeks, with at least 4 previous weeks.
+// Spike: the latest week is above the highest of mean + 2 × std, 1.2 × mean and mean + 1 kg of the previous weeks,
+// with at least 4 previous weeks (the same rule as the server's spikeThreshold).
+const spikeThreshold = (mean, std) => Math.max(mean + 2 * std, mean * 1.2, mean + 1)
 function detectSpikes(weeks, main) {
   if (weeks.length < 5) return []
   const latest = weeks[weeks.length - 1]
@@ -218,11 +220,12 @@ function detectSpikes(weeks, main) {
     const mean = vals.reduce((s, v) => s + v, 0) / vals.length
     const std = Math.sqrt(vals.reduce((s, v) => s + (v - mean) ** 2, 0) / vals.length)
     const obs = latest[c]
-    if (!(obs > 0) || obs <= mean + 2 * std + 1e-9) return
+    const threshold = spikeThreshold(mean, std)
+    if (!(obs > 0) || obs <= threshold + 1e-9) return
     const from = main[c] && c !== 'electricity' && PHRASE[main[c]] ? `, mostly from ${PHRASE[main[c]]}` : ''
     out.push({
       id: `anomaly:${c}:${latest.weekStart}`, category: c, weekStart: latest.weekStart, weekEnd: latest.weekEnd,
-      observedKg: round(obs, 2), expectedKg: round(mean, 2), stdKg: round(std, 2), thresholdKg: round(mean + 2 * std, 2),
+      observedKg: round(obs, 2), expectedKg: round(mean, 2), stdKg: round(std, 2), thresholdKg: round(threshold, 2),
       changePct: mean > 0 ? Math.round(((obs - mean) / mean) * 100) : null, weeksOfHistory: history.length, mainActivity: main[c] || null,
       explanation: mean > 0
         ? `${CAT_NAME[c]} was ${kg1(obs)} kg CO2e this week vs your usual ${kg1(mean)} kg (${(Math.round((obs / mean) * 10) / 10).toFixed(1)}× your weekly average)${from}.`
