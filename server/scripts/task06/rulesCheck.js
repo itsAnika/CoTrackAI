@@ -12,7 +12,7 @@
 process.env.MONGODB_URI ||= 'mongodb://127.0.0.1:1/unused'
 process.env.JWT_SECRET ||= 'x'.repeat(40)
 
-const { weeklyTotals, detectSpikes, recommendationCandidates, spikeExplanation, SPIKE_MIN_HISTORY } = await import('../../src/services/insights.js')
+const { weeklyTotals, detectSpikes, recommendationCandidates, spikeExplanation, spikeThreshold, SPIKE_MIN_HISTORY } = await import('../../src/services/insights.js')
 const { forecastNextWeek, toMlPayload } = await import('../../src/services/mlClient.js')
 const { EMISSION_FACTORS } = await import('../../src/data/emissionFactors.js')
 
@@ -55,8 +55,29 @@ s = detectSpikes(mk([10, 12, 8, 10, 30]), { transport: 'car' })
 check(s[0].explanation === 'Transport was 30.0 kg CO2e this week vs your usual 10.0 kg (3.0× your weekly average), mostly from car trips.', 'explanation is one sentence with the numbers and the main activity')
 check(!/[.!?]\s+\S/.test(s[0].explanation), 'explanation has no second sentence')
 check(spikeExplanation('electricity', 50, 0, 6, 'grid') === 'Electricity was 50.0 kg CO2e this week, after none in your previous 6 weeks.', 'explanation without a usual week')
-const both = detectSpikes([...mk([10, 10, 10, 10]), { weekStart: 'x', weekEnd: 'y', transport: 11, electricity: 80, food: 10 }])
+const both = detectSpikes([...mk([10, 10, 10, 10]), { weekStart: 'x', weekEnd: 'y', transport: 13, electricity: 80, food: 10 }])
 check(both.length === 2 && both[0].category === 'electricity', 'several spikes: the biggest jump above its threshold first')
+
+// The bar is the highest of mean + 2 × std, 1.2 × mean and mean + 1 kg, so steady weeks need a real rise.
+console.log('— spike rule: 20% and 1 kg minimum')
+const e20 = (values) => detectSpikes(mk(values)).filter((x) => x.category === 'transport')
+check(near(spikeThreshold(10, 0), 12) && near(spikeThreshold(2, 0), 3) && near(spikeThreshold(10, 3), 16) && near(spikeThreshold(0, 0), 1), 'threshold = max(mean + 2 × std, 1.2 × mean, mean + 1 kg)')
+check(e20([10, 10, 10, 10, 10.5]).length === 0, 'steady 10 kg weeks, then +5% → no spike')
+check(e20([10, 10, 10, 10, 11]).length === 0, 'steady 10 kg weeks, then +10% → no spike')
+check(e20([10, 10, 10, 10, 12]).length === 0, 'steady 10 kg weeks, then exactly +20% (12 kg) → no spike (must be above the bar)')
+s = e20([10, 10, 10, 10, 12.5])
+check(s.length === 1 && near(s[0].thresholdKg, 12), 'steady 10 kg weeks, then 12.5 kg → spike, and thresholdKg is the real bar (12)')
+check(e20([10, 10, 10, 10, 15]).length === 1, 'steady 10 kg weeks, then +50% → spike')
+check(e20([2, 2, 2, 2, 2.5]).length === 0, 'small category: steady 2 kg, then +25% but only +0.5 kg → no spike')
+check(e20([2, 2, 2, 2, 3.5]).length === 1, 'small category: steady 2 kg, then 3.5 kg (+1.5 kg) → spike')
+check(e20([0, 0, 0, 0, 0.5]).length === 0, '4 empty weeks, then 0.5 kg → no spike (under 1 kg)')
+check(e20([0, 0, 0, 0, 5]).length === 1, '4 empty weeks, then 5 kg → still a spike')
+s = e20([10, 12, 8, 10, 13])
+check(s.length === 1 && near(s[0].thresholdKg, 12.83), 'noisy weeks: mean + 2 × std (12.83) is the bar when it is the highest')
+const emon = detectSpikes([23.56, 26.04, 24.8, 25.42, 24.18, 24.8, 26.04, 55.8].map((e, i) => ({ weekStart: `w${i}`, weekEnd: `e${i}`, transport: 2, electricity: e, food: 4 })))
+check(emon.length === 1 && emon[0].category === 'electricity', 'heatwave week (about 25 kg a week, then 55.8 kg electricity) → electricity spike')
+const eid = detectSpikes([11.64, 11.64, 11.64, 11.64, 11.64, 11.64, 11.64, 59.07].map((f, i) => ({ weekStart: `w${i}`, weekEnd: `e${i}`, transport: 2, electricity: 25, food: f })))
+check(eid.length === 1 && eid[0].category === 'food', 'Eid week (11.64 kg a week, then 59.07 kg food) → food spike')
 
 /* ---------- recommendations ---------- */
 console.log('— recommendations')

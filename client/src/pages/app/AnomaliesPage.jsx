@@ -2,7 +2,7 @@
  * Anomalies page (Rajani, Task 05).
  * Shows this week's spikes from GET /api/insights, each with a plain explanation, and the last 6 weeks.
  * Spike rule (server/src/services/insights.js): a category's latest week is above
- * the user's mean + 2 × standard deviation of at least 4 earlier weeks.
+ * the highest of the user's mean + 2 × standard deviation, 1.2 × mean and mean + 1 kg of at least 4 earlier weeks.
  * Works the same with the mock (VITE_USE_MOCK not 'false') and with the real API.
  */
 import { localToday } from '../../api/client'

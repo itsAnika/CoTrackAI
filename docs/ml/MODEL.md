@@ -116,7 +116,7 @@ On Render the model is trained during the build (`pip install -r requirements.tx
 
 | Insight | Rule | Code |
 |---|---|---|
-| **Spike** | A category's latest week is above **mean + 2 × standard deviation** of the user's earlier weeks, with at least 4 earlier weeks | `server/src/services/insights.js` (`detectSpikes`) |
+| **Spike** | A category's latest week is above the highest of **mean + 2 × standard deviation, 1.2 × mean and mean + 1 kg** of the user's earlier weeks, with at least 4 earlier weeks | `server/src/services/insights.js` (`spikeThreshold`, `detectSpikes`) |
 | **Tip** | For each activity with a lower-factor option in the same unit: saving = amount in the last 30 days × (old factor − new factor); keep the biggest saving per activity; rank by saving | `insights.js` (`recommendationCandidates`) |
 | **What-If** | after = amount × the other option's factor; saving = before − after | `server/src/services/simulations.js` |
 
@@ -128,7 +128,7 @@ On Render the model is trained during the build (`pip install -r requirements.tx
 4. **Ten invented users.** Real behaviour (travel, guests, holidays, power cuts, a missed week of logging) is messier than 10 personalities with ±10% noise.
 5. **Different scale from the app.** The dataset divides home electricity by household size; the app stores the whole household's kWh. Real totals can be several times higher than the training range. Predicting the change keeps the forecast sensible, but the model has never seen such users.
 6. **Needs 4 weeks.** New users get the baseline until they have logged 4 weeks.
-7. **The spike rule is too sensitive when a user's weeks are identical.** With a standard deviation of 0, the threshold equals the average, so *any* increase is called a spike, even 5% ("1.0× your weekly average"). This happens with "Restore demo data", whose transport and electricity repeat exactly every week; real users' weeks vary, so it is rare for them. A minimum increase (for example, at least 20% above the average) would fix it; that change belongs to the Task 06 rules, not this documentation.
+7. **The spike rule needs a real rise (fixed).** With identical weeks the standard deviation is 0, so the old rule (mean + 2 × std only) called *any* increase a spike, even 5%. The rule now also needs more than 20% and more than 1 kg above the average. On the synthetic data this removed 31 of 75 spikes, all ordinary ±10% noise (1.06–1.14× the average), and kept every Eid and summer-electricity spike. The trade-off: a rise under 20% or under 1 kg is no longer flagged, even in a very steady household.
 8. **The version suffix depends on line endings.** It is a hash of the CSV file: a Windows checkout (CRLF) gives `aa417145`, GitHub and Render (LF) give `b59c434c`. It is the same data and the same model, with the same metrics.
 9. **Factors are partly provisional.** The food factors and metro are provisional (see `docs/emission_factors_bd.md`), and they feed both the dataset and the app.
 

@@ -152,8 +152,10 @@ async function main() {
 
   const spike = ins?.anomalies?.[0]
   check(ins?.anomalies?.length === 1 && spike.category === 'transport', 'spike: exactly one alert — transport (electricity and food are steady)')
-  check(near(spike?.observedKg, latest.transport) && near(spike.expectedKg, mean) && near(spike.stdKg, std) && near(spike.thresholdKg, mean + 2 * std),
-    `spike: observed ${spike?.observedKg} kg > mean ${round(mean)} + 2 × std ${round(std)} = ${round(mean + 2 * std)} kg (matches hand calculation)`)
+  // The bar is the highest of mean + 2 × std, 1.2 × mean and mean + 1 kg (spikeThreshold in insights.js).
+  const bar = Math.max(mean + 2 * std, mean * 1.2, mean + 1)
+  check(near(spike?.observedKg, latest.transport) && near(spike.expectedKg, mean) && near(spike.stdKg, std) && near(spike.thresholdKg, bar) && spike.observedKg > spike.thresholdKg,
+    `spike: observed ${spike?.observedKg} kg > max(mean ${round(mean)} + 2 × std ${round(std)}, 1.2 × mean, mean + 1 kg) = ${round(bar)} kg (matches hand calculation)`)
   check(spike?.weeksOfHistory === weeks.length - 1 && spike.weekEnd === today && spike.mainActivity === 'car', 'spike: 6 weeks of history, in the week ending today, mostly car')
   check(typeof spike?.explanation === 'string' && spike.explanation.includes(`${round(latest.transport, 1).toFixed(1)} kg`) && spike.explanation.includes('car trips') && !/[.!?]\s+\S/.test(spike.explanation),
     `spike: one-sentence explanation — "${spike?.explanation}"`)

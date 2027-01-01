@@ -28,6 +28,13 @@ const kg1 = (n) => (Math.round(n * 10) / 10).toFixed(1)
 /* ---------- spike rule ---------- */
 
 export const SPIKE_MIN_HISTORY = 4 // previous weeks needed before a spike can be called
+export const SPIKE_MIN_RATIO = 1.2 // a spike must also be more than 20% above the usual week (ordinary weeks vary by about ±10%)
+export const SPIKE_MIN_EXTRA_KG = 1 // … and more than 1 kg above it (about one 6.5 km car trip)
+
+/* The bar a week must be above: the highest of mean + 2 × std, SPIKE_MIN_RATIO × mean and mean + SPIKE_MIN_EXTRA_KG. */
+export function spikeThreshold(mean, std) {
+  return Math.max(mean + 2 * std, mean * SPIKE_MIN_RATIO, mean + SPIKE_MIN_EXTRA_KG)
+}
 const CAT_NAME = { transport: 'Transport', electricity: 'Electricity', food: 'Food' }
 const ACTIVITY_PHRASE = {
   walk: 'walking', cycle: 'cycling', rickshaw: 'rickshaw trips', cng: 'CNG auto-rickshaw trips', bus: 'bus trips',
@@ -57,8 +64,10 @@ export function weeklyTotals(rows, today, maxWeeks = ML_MAX_WEEKS) {
 }
 
 /*
- * The spike rule: for each category, the latest week is a spike when it is above
- * mean + 2 × standard deviation of the user's previous weeks, with at least SPIKE_MIN_HISTORY previous weeks.
+ * The spike rule: for each category, the latest week is a spike when it is above the highest of
+ * mean + 2 × standard deviation, 1.2 × mean and mean + 1 kg of the user's previous weeks (spikeThreshold),
+ * with at least SPIKE_MIN_HISTORY previous weeks. The 20% and 1 kg parts stop very steady weeks (tiny standard
+ * deviation) from turning a small, ordinary rise into a "spike".
  * Standard deviation = population standard deviation of the previous weeks.
  * mainActivity = { transport: "car", … } (biggest activity of the latest week, optional).
  */
@@ -71,7 +80,7 @@ export function detectSpikes(weeks, mainActivity = {}) {
     const values = history.map((w) => w[category])
     const mean = values.reduce((s, v) => s + v, 0) / values.length
     const std = Math.sqrt(values.reduce((s, v) => s + (v - mean) ** 2, 0) / values.length)
-    const threshold = mean + 2 * std
+    const threshold = spikeThreshold(mean, std)
     const observed = latest[category]
     if (!(observed > 0) || observed <= threshold + 1e-9) continue
     spikes.push({

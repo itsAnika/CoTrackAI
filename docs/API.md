@@ -554,7 +554,7 @@ Errors: `400 { "field": "goalValue", "rule": "max", "max": 100 }` (a percent abo
 Worked out from the user's own weekly totals (7-day weeks ending on `today`, up to 104 weeks):
 
 - **`forecast`** – next week's total. The server sends the weeks to the ML service (section 13). `source` is `model` (random forest), `baseline` (fewer than 4 weeks, so the ML service used last week's total) or `fallback` (ML service not configured, asleep or failing; the server used last week's total itself, with `reason` `ML_NOT_CONFIGURED`, `ML_TIMEOUT` or `ML_ERROR`). A saved forecast is reused while the weekly totals stay the same (`inputHash`); a fallback is retried after one minute.
-- **`anomalies`** – spikes: a category whose latest-week total is **above mean + 2 × standard deviation** of the user's earlier weeks, with at least 4 earlier weeks. Biggest spike first, with one sentence that says why.
+- **`anomalies`** – spikes: a category whose latest-week total is **above the highest of mean + 2 × standard deviation, 1.2 × mean and mean + 1 kg** of the user's earlier weeks, with at least 4 earlier weeks. `thresholdKg` is that bar. The 20% and 1 kg parts stop very steady weeks from turning a small, ordinary rise into a spike. Biggest spike first, with one sentence that says why.
 - **`topContributors`** – this month's three biggest activity types.
 - **`recommendations`** – one tip per activity the user does that has a lower-emission option with the same unit (car/CNG/motorbike → bus or metro; beef → chicken, fish or veg; fish → chicken or veg; chicken → veg). `estSavingKg = amount in the last 30 days × (old factor − new factor)`, using the option with the biggest saving. Open tips are ranked by saving (1 = biggest). Electricity has one factor only, so it gets no tip.
 - **`weekly`** – the weekly totals used.
@@ -573,12 +573,12 @@ GET /api/insights?today=2026-12-26
                 "fallback": false, "reason": null, "weeksUsed": 8, "updatedAt": "2026-12-26T18:39:43.831Z" },
   "anomalies": [
     { "id": "6b3009ef46cc64a9a8dbde86", "category": "electricity", "weekStart": "2026-12-20", "weekEnd": "2026-12-26",
-      "observedKg": 257.92, "expectedKg": 27.28, "stdKg": 0, "thresholdKg": 27.28, "changePct": 845,
+      "observedKg": 257.92, "expectedKg": 27.28, "stdKg": 0, "thresholdKg": 32.74, "changePct": 845,
       "weeksOfHistory": 7, "mainActivity": "grid",
       "explanation": "Electricity was 257.9 kg CO2e this week vs your usual 27.3 kg (9.5× your weekly average).",
       "detectedAt": "2026-12-26T18:39:43.811Z" },
     { "id": "6b3009ef46cc64a9a8dbde87", "category": "food", "observedKg": 33.66, "expectedKg": 16.41, "stdKg": 0.24,
-      "thresholdKg": 16.89, "changePct": 105, "mainActivity": "beef",
+      "thresholdKg": 19.69, "changePct": 105, "mainActivity": "beef",
       "explanation": "Food was 33.7 kg CO2e this week vs your usual 16.4 kg (2.1× your weekly average), mostly from beef meals.", "…": "…" },
     "… 1 more"
   ],

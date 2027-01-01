@@ -8,10 +8,29 @@ import { badRequest } from '../utils/http.js'
 import { round } from './calculation.js'
 import { goalSummary } from './goals.js'
 import { monthKey } from './summary.js'
+import { SPIKE_MIN_EXTRA_KG, SPIKE_MIN_RATIO } from './insights.js'
 
 const CATS = ['transport', 'electricity', 'food']
 const DAY = 86400000
 const iso = (d) => d.toISOString().slice(0, 10)
+
+/*
+ * Saved spikes that are above today's spike bar (the same rule as spikeThreshold in insights.js):
+ * observedKg > max(expectedKg + 2 × stdKg, SPIKE_MIN_RATIO × expectedKg, expectedKg + SPIKE_MIN_EXTRA_KG).
+ * Spikes saved under the older, looser rule stay in the database unchanged; the report just doesn't list them.
+ * The saved numbers are rounded to 2 decimals, so the bar is lowered by ROUNDING_KG to keep every spike
+ * that was above it before rounding.
+ */
+const ROUNDING_KG = 0.02
+const SHOWN_SPIKES = {
+  $expr: {
+    $gt: [{ $add: ['$observedKg', ROUNDING_KG] }, { $max: [
+      { $add: ['$expectedKg', { $multiply: ['$stdKg', 2] }] },
+      { $multiply: ['$expectedKg', SPIKE_MIN_RATIO] },
+      { $add: ['$expectedKg', SPIKE_MIN_EXTRA_KG] },
+    ] }],
+  },
+}
 
 /* "YYYY-MM" from the query (default: today's month). Must be a real month, not in the future. */
 export function parseReportMonth(value, today) {
@@ -65,7 +84,7 @@ export async function buildMonthlyReport(userId, month, today) {
       { $group: { _id: { category: '$category', type: '$type' }, kg: { $sum: '$kgCO2e' } } },
     ]),
     MonthlyGoal.findOne({ user: uid, month }),
-    Anomaly.find({ user: uid, weekEnd: { $gte: iso(start), $lt: iso(end) } }).sort({ weekStart: -1 }).limit(10),
+    Anomaly.find({ user: uid, weekEnd: { $gte: iso(start), $lt: iso(end) }, ...SHOWN_SPIKES }).sort({ weekStart: -1 }).limit(10),
     // The forecast only makes sense for the month we are in now.
     isCurrentMonth ? Forecast.findOne({ user: uid }).sort({ targetWeekStart: -1 }) : null,
     Recommendation.find({ user: uid, status: 'open' }).sort({ rank: 1, estSavingKg: -1 }).limit(3),
